@@ -1,0 +1,52 @@
+/* themes: picked in settings, applied by theme.js */
+:root, [data-theme="blue"] { --paper: #e8f0f1; --stripe: #d9e6e9; }
+[data-theme="cream"] { --paper: #f6f1e4; --stripe: #ede6d4; }
+[data-theme="sunset"] { --paper: #f9e6e4; --stripe: #f1d5d3; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: #3d4250;
+  font: 12px/1.5 ui-monospace, Consolas, "Courier New", monospace;
+}
+
+h1, h2, table, a, select { font-family: inherit; }
+a { color: inherit; }
+
+/* popup */
+.popup { width: 300px; }
+#scene {
+  display: block;
+  width: 300px;
+  height: 192px;
+  image-rendering: pixelated;
+}
+.popup nav {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 12px 10px;
+  background: #74c2da; /* same as the deep water, so the links sit underwater */
+  color: #1f4250;
+}
+.popup nav a { text-decoration-style: dotted; }
+.popup nav a:hover { color: #fff; }
+
+/* settings + local data pages */
+.page { max-width: 640px; margin: 0 auto; padding: 24px 16px 64px; }
+.page h1 { font-size: 16px; margin: 0 0 24px; }
+.page h2 { font-size: 13px; margin: 24px 0 6px; border-bottom: 2px solid #3d4250; padding-bottom: 2px; }
+.page h2 span { font-weight: normal; opacity: 0.7; }
+.page table { width: 100%; border-collapse: collapse; }
+.page td { padding: 1px 0; }
+.page td + td { text-align: right; width: 90px; }
+.page tr:nth-child(even) { background: var(--stripe); }
+.page footer { position: fixed; left: 16px; bottom: 12px; font-size: 10px; opacity: 0.6; }
+.page select {
+  margin-left: 8px;
+  font-size: 12px;
+  color: inherit;
+  background: var(--paper);
+  border: 2px solid #3d4250;
+  border-radius: 0;
+  padding: 1px 4px;
+}

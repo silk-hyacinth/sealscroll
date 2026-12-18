@@ -1,0 +1,31 @@
+# local Claude preview config (has local file paths)
+.claude/
+
+# server
+.env
+.env.*
+!.env.example
+
+# installed packages and build output (later)
+node_modules/
+dist/
+
+# packed extension builds and signing keys
+*.zip
+*.crx
+*.pem
+
+# database dumps (from backup.sh, later)
+*.sql.gz
+*.dump
+
+# logs
+*.log
+npm-debug.log*
+
+# editor and OS junk
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

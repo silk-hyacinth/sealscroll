@@ -1,0 +1,208 @@
+// sealscroll popup: a small pixel-art scene with two frames.
+// Everything is drawn at 100x64 "real" pixels and scaled up 3x by CSS.
+
+const W = 100;
+const H = 64;
+const ctx = document.getElementById("scene").getContext("2d");
+
+const PAPER = getComputedStyle(document.documentElement).getPropertyValue("--paper").trim(); // set by the theme
+const INK = "#3d4250";
+const SEA = { line: "#4fa6c8", body: "#86cfe3", deep: "#74c2da", streak: "#b3e4ef", foam: "#ffffff" };
+const SPARK = "#e9a94f";
+
+// Sprite colors, one letter each. "." is see-through.
+const C = {
+  k: "#2f3440", // outline
+  g: "#8f98a6", // fur
+  h: "#b7bfcb", // fur highlight
+  l: "#d8dde4", // belly
+  w: "#ffffff", // eye shine
+  p: "#f0a3b1", // blush
+  n: "#5a4148", // nose
+};
+
+// Leaping seal, facing right, front flipper reaching down to hold its phone.
+const LEAP_A = [
+  ".....................kkkkkk.......",
+  ".................kkkkhhhggggkk....",
+  "..............kkkghhhhggggggggk...",
+  "............kkgghhgggggggggggggk..",
+  "..........kkggggggggggggggkkggggk.",
+  "........kkggggggggggggggggwkggggk.",
+  "......kkggggggggggggggggggkkgggggk",
+  "kk.kkkggggggggggggggggggggppgggggn",
+  "kgkkgggggggggggggggggllllllllggkk.",
+  "kggkggggggggggllllllllllllllkk....",
+  "kgk.kkgggggllllllllllllllgggkk....",
+  "kk.....kkkkllllllllllkkkkggggg....",
+  "...........kkkkkkkkkkkkkkkgggg....",
+  "..........................kgggggk.",
+  "...........................kkkkk..",
+];
+// Frame B flicks the tail up.
+const TAIL_B = { 6: "kk..", 7: "kgkk", 8: "kggk", 9: "kgkk", 10: "kk..", 11: "...." };
+const LEAP_B = LEAP_A.map((row, i) => (TAIL_B[i] ? TAIL_B[i] + row.slice(4) : row));
+
+// Seal head poking out of the water. Frame B blinks.
+const HEAD_A = [
+  "....kkkkkkkk....",
+  "..kkhhhgggggkk..",
+  ".khhggggggggggk.",
+  "khgggggggggggggk",
+  "kgggwkggggwkgggk",
+  "kgggkkggggkkgggk",
+  "kgppgggnngggppgk",
+  "kgglllkllklllggk",
+  "kggglllkklllgggk",
+  "kggggggggggggggk",
+  "kggggggggggggggk",
+  "kggggggggggggggk",
+];
+const HEAD_B = HEAD_A.map((row, i) => (i === 4 ? "kggggggggggggggk" : row));
+
+// Tiny lowercase pixel font, just the letters we need.
+const FONT = {
+  s: [".##", "#..", ".#.", "..#", "##."],
+  e: [".#.", "#.#", "###", "#..", ".##"],
+  a: ["##.", "..#", ".##", "#.#", ".##"],
+  l: ["#.", "#.", "#.", "#.", ".#"],
+  c: [".##", "#..", "#..", "#..", ".##"],
+  r: ["#.#", "##.", "#..", "#..", "#.."],
+  o: [".#.", "#.#", "#.#", "#.#", ".#."],
+};
+
+function px(x, y, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, 1, 1);
+}
+
+function sprite(rows, x, y) {
+  rows.forEach((row, j) => {
+    for (let i = 0; i < row.length; i++) if (C[row[i]]) px(x + i, y + j, C[row[i]]);
+  });
+}
+
+function text(str, x, y, color) {
+  for (const ch of str) {
+    const glyph = FONT[ch];
+    glyph.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++) if (row[i] === "#") px(x + i, y + j, color);
+    });
+    x += glyph[0].length + 1;
+  }
+}
+
+function sparkle(x, y) {
+  px(x, y, SPARK);
+  px(x - 1, y, SPARK);
+  px(x + 1, y, SPARK);
+  px(x, y - 1, SPARK);
+  px(x, y + 1, SPARK);
+}
+
+function water(frame) {
+  const shift = frame * 4;
+  for (let x = 0; x < W; x++) {
+    const wave = Math.sin((x + shift) / 5);
+    const top = 42 + Math.round(wave * 1.2);
+    ctx.fillStyle = SEA.body;
+    ctx.fillRect(x, top, 1, H - top);
+    ctx.fillStyle = SEA.deep;
+    ctx.fillRect(x, 55, 1, H - 55);
+    px(x, top, SEA.line);
+    if (wave < -0.92) px(x, top - 1, SEA.foam); // little caps on the crests
+  }
+  // diagonal light streaks in the water, drifting with the frame
+  const streaks = [[4, 50], [17, 57], [29, 49], [41, 54], [55, 50], [66, 58], [79, 51], [91, 56], [10, 62], [48, 61], [86, 62]];
+  for (const [sx, sy] of streaks) {
+    const x0 = (sx + frame * 2) % W;
+    for (let i = 0; i < 3; i++) px((x0 + i) % W, sy - i, SEA.streak);
+  }
+}
+
+// What's on the phone: text lines (a) and pink pictures (p).
+// The screen shows 6 rows of it and moves down the feed one row per tick, forever.
+const FEED = ["aa.", "...", "ppp", "ppp", "...", "aaa", "a..", "...", "ppp", "ppp", "...", "aa.", "aaa", "..."];
+
+function phone(x, y, tick) {
+  ctx.fillStyle = C.k;
+  ctx.fillRect(x, y, 5, 8);
+  for (let j = 0; j < 6; j++) {
+    const row = FEED[(j + tick) % FEED.length];
+    for (let i = 0; i < 3; i++) {
+      px(x + 1 + i, y + 1 + j, row[i] === "a" ? SEA.line : row[i] === "p" ? C.p : "#eef8fb");
+    }
+  }
+}
+
+// Sunset theme: bands of color from the top of the sky down to the horizon,
+// with dithered edges between them, and a big sun sinking behind the water.
+const SUNSET = [[0, "#e7b6cf"], [12, "#f3bcc6"], [22, "#f8cbb9"], [31, "#fbd9b0"], [38, "#fde6bd"]];
+const SUN = { x: 80, y: 42, r: 9, color: "#ff9f82", core: "#ffb98e", glint: "#ffe2b0" };
+
+function sunsetSky() {
+  SUNSET.forEach(([top, color], i) => {
+    const bottom = SUNSET[i + 1]?.[0] ?? H;
+    ctx.fillStyle = color;
+    ctx.fillRect(0, top, W, bottom - top);
+    // speckle the next band's color into the last two rows of this one
+    const next = SUNSET[i + 1]?.[1];
+    if (!next) return;
+    for (let x = 0; x < W; x++) {
+      if (x % 4 === 0) px(x, bottom - 2, next);
+      if (x % 2 === 1) px(x, bottom - 1, next);
+    }
+  });
+  for (let y = SUN.y - SUN.r; y <= SUN.y; y++) {
+    for (let x = SUN.x - SUN.r; x <= SUN.x + SUN.r; x++) {
+      const d = (x - SUN.x) ** 2 + (y - SUN.y) ** 2;
+      if (d <= SUN.r ** 2) px(x, y, d <= (SUN.r - 3) ** 2 ? SUN.core : SUN.color);
+    }
+  }
+}
+
+// the sun's reflection: short warm lines on the water that shimmer between frames
+function sunGlints(frame) {
+  const lines = [[45, 12], [48, 9], [51, 6], [54, 4], [57, 2]];
+  lines.forEach(([y, half], i) => {
+    const shift = (i + frame) % 2 ? 1 : -1;
+    ctx.fillStyle = SUN.glint;
+    ctx.fillRect(SUN.x - half + shift, y, half * 2, 1);
+  });
+}
+
+function draw(frame, tick) {
+  if (THEME === "sunset") sunsetSky();
+  else {
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  text("sealscroll", 6, 6, INK);
+
+  // leaping seal + the droplets it leaves behind
+  const sealY = frame ? 6 : 8;
+  phone(90, sealY + 9, tick); // drawn first so the flipper wraps over it
+  sprite(frame ? LEAP_B : LEAP_A, 60, sealY);
+  const drops = frame
+    ? [[56, 27], [54, 32], [52, 37], [48, 39]]
+    : [[57, 24], [55, 29], [53, 34], [51, 38], [49, 38]];
+  for (const [x, y] of drops) px(x, y, SEA.line);
+  sparkle(frame ? 96 : 55, frame ? 4 : 8);
+
+  // swimming seal: head first, then the water covers its neck
+  sprite(frame ? HEAD_B : HEAD_A, 17, frame ? 33 : 32);
+  water(frame);
+  if (THEME === "sunset") sunGlints(frame);
+  px(15, 42, SEA.foam);
+  px(34, 42, SEA.foam);
+  if (frame) px(14, 41, SEA.foam);
+  else px(35, 41, SEA.foam);
+}
+
+let tick = 0;
+draw(0, 0);
+setInterval(() => {
+  tick++;
+  draw(tick % 2, tick);
+}, 500);
