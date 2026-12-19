@@ -1,16 +1,16 @@
 // The grid of days, with one column per week and darker squares for bigger days.
-import { dayKey, dayName, format, total, type Days, type Stat } from "./data.ts";
+import { dayKey, dayName, format, total, type Days, type Picked, type Stat } from "./data.ts";
 
 type Props = {
   days: Days;
   year: number;
   stat: Stat;
-  site: string;
+  picked: Picked;
   selected: string;
   onSelect: (day: string) => void;
 };
 
-export function Heatmap({ days, year, stat, site, selected, onSelect }: Props) {
+export function Heatmap({ days, year, stat, picked, selected, onSelect }: Props) {
   const today = dayKey(new Date());
   const offset = new Date(year, 0, 1).getDay(); // 0 = the year starts on a Sunday
 
@@ -20,7 +20,7 @@ export function Heatmap({ days, year, stat, site, selected, onSelect }: Props) {
     const key = dayKey(d);
     cells.push({
       key,
-      value: total(days[key], stat, site),
+      value: total(days[key], stat, picked),
       column: Math.floor(i / 7) + 2, // column 1 is the weekday names
       row: (i % 7) + 2, // row 1 is the month names
     });

@@ -47,6 +47,7 @@ function FlatColors({ look, previewLook, saveLook }: Props) {
         <button
           key={color}
           className="swatch"
+          title={color}
           style={{ background: color }}
           aria-label={color}
           aria-pressed={look.theme === "flat" && look.color === color}

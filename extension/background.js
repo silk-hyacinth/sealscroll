@@ -110,9 +110,9 @@ chrome.runtime.onMessageExternal.addListener((msg, sender, reply) => {
   } else if (msg?.type === "loggedOut") chrome.storage.local.set({ uploadTo: null }).then(() => reply(true));
   else if (msg?.type === "getSees") getSees().then(reply);
   else if (msg?.type === "setSees") setSees(msg).then(() => reply(true));
-  else if (msg?.type === "scrollOn") {
-    chrome.windows.create({ url: "scroll-permission.html", type: "popup", width: 440, height: 300 }).then(() => reply(true));
-  } else if (msg?.type === "scrollOff") chrome.permissions.remove({ origins: SCROLL_SITES }).then(reply);
+  // Chrome only shows its question if this came from a click on the website.
+  else if (msg?.type === "scrollOn") chrome.permissions.request({ origins: SCROLL_SITES }).then(reply, () => reply(false));
+  else if (msg?.type === "scrollOff") chrome.permissions.remove({ origins: SCROLL_SITES }).then(reply);
   else if (msg?.type === "deleteLocal") deleteLocal().then(() => reply(true));
   else if (msg?.type === "deletingAccountHistory") forgetUnsent().then(() => reply(true));
   else return;

@@ -1,21 +1,14 @@
 // The extension section of settings, for choosing what sealscroll sees. People land here after installing it.
 import { useEffect, useState } from "react";
+import { CATEGORIES } from "./categories.ts";
 import { askExtension } from "./extension.ts";
-
-// These names match extension/categories.js.
-const CATEGORIES = [
-  ["social media", "reddit, youtube, instagram..."],
-  ["productivity", "google, email, school, wikipedia..."],
-  ["games", "roblox, chess.com, steam..."],
-  ["other", "everything else"],
-];
 
 type Sees = { sees: string[]; blacklist: string[]; whitelist: string[]; scroll: boolean };
 
 export function ExtensionSettings() {
   const [settings, setSettings] = useState<Sees | null>(); // undefined while loading, null if there's no extension
 
-  // Checks again when you come back to this tab, because scrolling is allowed in another window.
+  // Checks again when you come back to this tab, in case something was changed in another one.
   useEffect(() => {
     const load = () => askExtension({ type: "getSees" }).then(setSettings);
     load();
@@ -56,8 +49,12 @@ export function ExtensionSettings() {
       <h3>scroll distance</h3>
       <label>
         <input type="checkbox" checked={settings.scroll} onChange={changeScroll} />
-        measure how far I scroll <small>on social media and wikipedia. chrome will ask for permission</small>
+        measure how far I scroll
       </label>
+      <small>
+        this allows you to see stats like "50.3 km scrolled" for social media and wikipedia! chrome will ask for some
+        extra permissions to get this metric.
+      </small>
 
       <SiteList
         title="blacklist"

@@ -16,7 +16,9 @@ services:
       - db
 
   caddy:
-    build: ../web
+    build:
+      context: ..
+      dockerfile: web/Dockerfile
     restart: unless-stopped
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS}

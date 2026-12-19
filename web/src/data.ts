@@ -42,11 +42,12 @@ export async function loadLocalDays(): Promise<Days | null> {
   return days;
 }
 
-// One day's total for a stat, for one site or for all of them ("").
-export function total(day: Day | undefined, stat: Stat, site = "") {
-  if (!day) return 0;
-  if (site) return day[site]?.[stat] ?? 0;
-  return Object.values(day).reduce((sum, t) => sum + t[stat], 0);
+// Says which sites to count, such as only reddit.com or only games.
+export type Picked = (site: string) => boolean;
+
+// One day's total for a stat, for every site or just the picked ones.
+export function total(day: Day | undefined, stat: Stat, picked: Picked = () => true) {
+  return Object.entries(day ?? {}).reduce((sum, [site, t]) => (picked(site) ? sum + t[stat] : sum), 0);
 }
 
 // Date -> "2026-12-18", in local time

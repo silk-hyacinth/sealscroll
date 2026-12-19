@@ -26,7 +26,7 @@ export function AccountSettings({ account }: { account: Account | null }) {
           <>
             <ConfirmButton
               label="delete account history"
-              about="everything uploaded, from all your computers"
+              about="everything uploaded to your account"
               onConfirm={deleteAccountHistory}
             />
             <ConfirmButton

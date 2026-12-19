@@ -24,7 +24,7 @@ function setSees({ sees, blacklist, whitelist }) {
 }
 
 // Measuring scrolling means running scroll.js on these sites, which Chrome only allows once someone
-// says yes in scroll-permission.html. The list is in manifest.json.
+// turns it on in settings and says yes. The list is in manifest.json.
 const SCROLL_SITES = chrome.runtime.getManifest().optional_host_permissions;
 
 async function allowedScrollSites() {

@@ -48,11 +48,3 @@ a { color: inherit; }
 .page td + td { text-align: right; width: 90px; }
 .page tr:nth-child(even) { background: var(--stripe); }
 .page footer { position: fixed; left: 16px; bottom: 12px; font-size: 10px; opacity: 0.6; }
-.page button {
-  font: inherit;
-  color: inherit;
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  padding: 1px 10px;
-  cursor: pointer;
-}

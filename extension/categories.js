@@ -63,3 +63,5 @@ function categoryOf(site) {
   }
   return "other";
 }
+
+globalThis.categoryOf = categoryOf; // lets the website use this file too

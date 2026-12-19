@@ -1,0 +1,5 @@
+# things Docker shouldn't copy when it builds the website
+.git
+**/node_modules
+**/dist
+**/.env
