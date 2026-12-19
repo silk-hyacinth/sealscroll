@@ -21,4 +21,12 @@ export async function setUpTables() {
       add column if not exists color text,
       add column if not exists animal text
   `;
+
+  // Deletes someone's history when their account is deleted. "not valid" means it doesn't mind old test
+  // rows that never belonged to anyone.
+  await sql`
+    alter table usage
+      drop constraint if exists usage_user,
+      add constraint usage_user foreign key (user_id) references "user" (id) on delete cascade not valid
+  `;
 }

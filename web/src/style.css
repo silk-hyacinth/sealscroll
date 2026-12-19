@@ -59,6 +59,9 @@ input { font: inherit; color: inherit; }
 .welcome .big { margin: 0 0 8px; font-size: 22px; }
 .welcome p { margin: 0; }
 
+/* sits on the water, so its color doesn't change with the theme */
+footer { position: absolute; right: 24px; bottom: 8px; color: #10262f; }
+
 /* the login dropdown, just under its button */
 .box { inset: 52px 24px auto auto; margin: 0; padding: 12px 16px; border: 2px solid var(--ink); background: var(--paper); color: inherit; }
 .box { width: 220px; }
@@ -99,6 +102,18 @@ input { font: inherit; color: inherit; }
 .animals button { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 76px; padding: 8px; border: 2px solid transparent; }
 .animals button:hover { border-color: var(--level0); }
 .animals button[aria-pressed="true"] { border-color: var(--ink); font-weight: bold; }
+
+.sees h3:not(:first-child) { margin-top: 20px; }
+.sees label { display: block; margin-bottom: 4px; cursor: pointer; }
+.sees small, .confirm small { color: var(--faded); }
+.sees input[type="checkbox"] { margin: 0 6px 0 0; vertical-align: -2px; accent-color: var(--level3); }
+.sees form { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.sees ul { list-style: none; margin: 0; padding: 0; }
+
+.deletes { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+
+.privacy h2 { font-size: 20px; }
 
 .settings dl { display: grid; grid-template-columns: 90px 1fr; gap: 8px; margin: 0; }
 .settings dt { color: var(--faded); }

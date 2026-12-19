@@ -6,6 +6,7 @@ import { Gear } from "./Gear.tsx";
 import { Login } from "./Login.tsx";
 import { applyLook, rememberLook, savedLook, type Look } from "./look.ts";
 import { PickUsername } from "./PickUsername.tsx";
+import { Privacy } from "./Privacy.tsx";
 import { Scene } from "./Scene.tsx";
 import { Settings } from "./Settings.tsx";
 import { themes } from "./themes/index.ts";
@@ -38,6 +39,7 @@ export function App() {
   }
 
   function page() {
+    if (location.pathname === "/privacy") return <Privacy />;
     if (account === undefined || days === undefined) return null;
     if (account && !account.username) {
       return (
@@ -68,6 +70,7 @@ export function App() {
         {account !== undefined && <Login account={account} />}
       </header>
       {page()}
+      <footer><a href="/privacy">privacy</a></footer>
     </>
   );
 }

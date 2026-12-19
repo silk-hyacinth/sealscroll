@@ -66,6 +66,28 @@ async function sendUnsent() {
   return true;
 }
 
+// Deletes everything saved on this computer. It gets a new ID too, because otherwise the next upload
+// for this hour would replace what the account already has for it.
+async function deleteLocal() {
+  await running;
+  await inOrder(async () => {
+    const keys = Object.keys(await chrome.storage.local.get(null)).filter(isData);
+    await chrome.storage.local.remove([...keys, "deviceId"]);
+    await chrome.storage.local.set({ unsent: [] });
+  });
+}
+
+// Before the account's history is deleted, this drops whatever would be uploaded again afterwards.
+// That includes the current hour, because an upload always sends the whole hour.
+async function forgetUnsent() {
+  await running;
+  await inOrder(async () => {
+    const { unsent = [] } = await chrome.storage.local.get("unsent");
+    await chrome.storage.local.remove([...unsent, thisHour()]);
+    await chrome.storage.local.set({ unsent: [] });
+  });
+}
+
 // Creating an alarm again restarts its countdown, so this only does it if there isn't one yet.
 chrome.alarms.get("upload").then((alarm) => {
   if (!alarm) chrome.alarms.create("upload", { periodInMinutes: 5 });

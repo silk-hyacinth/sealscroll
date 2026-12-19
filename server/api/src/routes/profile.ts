@@ -8,6 +8,9 @@ export const profile = new Hono<{ Variables: { userId: string } }>();
 
 profile.use(requireUser);
 
+// Profiles will be at sealscroll.com/username, so nobody can take the name of a page.
+const PAGES = ["settings", "privacy", "api", "assets", "login", "logout", "account", "friends", "admin", "about", "help"];
+
 const Username = z.object({
   username: z.string().toLowerCase().regex(/^[a-z0-9_]{3,20}$/),
 });
@@ -31,6 +34,7 @@ profile.put("/", async (c) => {
   }
 
   const { username } = body.data;
+  if (PAGES.includes(username)) return c.json({ error: "that username is taken" }, 409);
   try {
     await sql`
       insert into profile (user_id, username) values (${c.get("userId")}, ${username})

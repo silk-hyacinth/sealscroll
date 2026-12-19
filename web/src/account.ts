@@ -62,3 +62,29 @@ export async function saveUsername(username: string): Promise<{ username?: strin
 export function saveAccountLook(look: Look) {
   return send("PUT", "/api/profile/look", look).catch(() => {}); // they're still saved in this browser
 }
+
+// The three delete buttons in settings. Each returns whether it worked.
+
+export async function deleteLocalHistory(): Promise<boolean> {
+  return (await askExtension({ type: "deleteLocal" })) === true;
+}
+
+export async function deleteAccountHistory(): Promise<boolean> {
+  await askExtension({ type: "deletingAccountHistory" }); // so it doesn't upload the last hour again
+  return remove("/api/usage");
+}
+
+export async function deleteAccount(): Promise<boolean> {
+  await askExtension({ type: "loggedOut" }); // stops the uploads first
+  const deleted = await remove("/api/account");
+  if (deleted) await logOut(); // clears the cookie and goes to the main page
+  return deleted;
+}
+
+async function remove(path: string) {
+  try {
+    return (await fetch(path, { method: "DELETE" })).ok;
+  } catch {
+    return false;
+  }
+}

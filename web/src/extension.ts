@@ -4,7 +4,7 @@
 const EXTENSION_ID = "mapgkfdaidfajdedehgfcgcbbpnghmpg";
 
 // Returns the extension's reply, or null if the extension isn't there.
-export async function askExtension(message: { type: string; [key: string]: string }): Promise<any> {
+export async function askExtension(message: { type: string; [key: string]: string | string[] }): Promise<any> {
   try {
     return (await (window as any).chrome.runtime.sendMessage(EXTENSION_ID, message)) ?? null;
   } catch {

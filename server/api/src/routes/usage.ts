@@ -74,3 +74,9 @@ usage.get("/", async (c) => {
   for (const { day, domain, ...totals } of rows) (days[day] ??= {})[domain] = totals;
   return c.json(days);
 });
+
+// Delete: all of your history, from every computer.
+usage.delete("/", async (c) => {
+  const deleted = await sql`delete from usage where user_id = ${c.get("userId")}`;
+  return c.json({ deleted: deleted.count });
+});

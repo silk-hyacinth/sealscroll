@@ -1,4 +1,4 @@
-// sealscroll: counts how far you scroll on social sites.
+// Counts how far you scroll on social sites and Wikipedia, once you've turned that on.
 // Listens to scroll events (passive, so it never slows the page) and
 // reports the total to the background every 15 seconds.
 

@@ -4,7 +4,7 @@
 // time = seconds looking at it, scroll = CSS pixels scrolled (social sites only),
 // background = seconds it played sound while you weren't looking at it.
 
-importScripts("upload.js");
+importScripts("categories.js", "sees.js", "upload.js");
 
 const HEARTBEAT_SECONDS = 15;
 
@@ -45,7 +45,9 @@ function inOrder(job) {
 function add(domain, field, amount) {
   return inOrder(async () => {
     const hour = thisHour();
-    const { [hour]: data = {}, unsent = [] } = await chrome.storage.local.get([hour, "unsent"]);
+    const saved = await chrome.storage.local.get({ ...DEFAULT_SEES, [hour]: {}, unsent: [] });
+    if (!canSee(domain, saved)) return;
+    const { [hour]: data, unsent } = saved;
     const entry = (data[domain] ??= { time: 0, scroll: 0, background: 0 });
     entry[field] = (entry[field] ?? 0) + amount; // older entries have no background
     if (!unsent.includes(hour)) unsent.push(hour); // tells upload.js to send this hour
@@ -83,15 +85,21 @@ setInterval(heartbeat, HEARTBEAT_SECONDS * 1000);
 chrome.alarms.create("wake", { periodInMinutes: 0.5 });
 chrome.alarms.onAlarm.addListener(() => {});
 
-// Scroll distance reported by scroll.js on social sites.
+// Scroll distance reported by scroll.js, if it's turned on.
 chrome.runtime.onMessage.addListener((msg) => {
   const domain = siteOf(msg?.url);
   const px = Number(msg?.scroll);
   if (domain && px > 0 && px < 1e7) add(domain, "scroll", Math.round(px));
 });
 
+// New people start at the settings, where they can choose what sealscroll sees.
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  if (reason === "install") chrome.tabs.create({ url: "https://sealscroll.com/settings#extension" });
+});
+
 // Messages from the website, which reads your data for the heatmap, sends its theme over for the
-// popup, and says when you log in or out. Only the addresses under "externally_connectable" in manifest.json can send these.
+// popup, changes what sealscroll sees, deletes history, and says when you log in or out.
+// Only the addresses under "externally_connectable" in manifest.json can send these.
 chrome.runtime.onMessageExternal.addListener((msg, sender, reply) => {
   if (msg?.type === "getUsage") chrome.storage.local.get(null).then(reply);
   else if (msg?.type === "setTheme") {
@@ -100,6 +108,13 @@ chrome.runtime.onMessageExternal.addListener((msg, sender, reply) => {
   } else if (msg?.type === "loggedIn") {
     chrome.storage.local.set({ uploadTo: sender.origin }).then(upload).then(reply);
   } else if (msg?.type === "loggedOut") chrome.storage.local.set({ uploadTo: null }).then(() => reply(true));
+  else if (msg?.type === "getSees") getSees().then(reply);
+  else if (msg?.type === "setSees") setSees(msg).then(() => reply(true));
+  else if (msg?.type === "scrollOn") {
+    chrome.windows.create({ url: "scroll-permission.html", type: "popup", width: 440, height: 300 }).then(() => reply(true));
+  } else if (msg?.type === "scrollOff") chrome.permissions.remove({ origins: SCROLL_SITES }).then(reply);
+  else if (msg?.type === "deleteLocal") deleteLocal().then(() => reply(true));
+  else if (msg?.type === "deletingAccountHistory") forgetUnsent().then(() => reply(true));
   else return;
   return true; // keeps the line open until reply is called
 });

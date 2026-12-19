@@ -18,6 +18,12 @@ export const auth = betterAuth({
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     },
   },
+  // Better Auth would save the IP address and browser of every login. Nothing here uses them, so they're left out.
+  databaseHooks: {
+    session: {
+      create: { before: async (session) => ({ data: { ...session, ipAddress: null, userAgent: null } }) },
+    },
+  },
 });
 
 // create the login tables (user, session, account, verification) if they're missing.

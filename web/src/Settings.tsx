@@ -4,10 +4,11 @@ import { useState } from "react";
 import type { Account } from "./account.ts";
 import { AccountSettings } from "./AccountSettings.tsx";
 import { Customization } from "./Customization.tsx";
+import { ExtensionSettings } from "./ExtensionSettings.tsx";
 import { LocalData } from "./LocalData.tsx";
 import type { Look } from "./look.ts";
 
-const SECTIONS = ["customization", "account", "local data"];
+const SECTIONS = ["customization", "extension", "account", "local data"];
 
 type Props = {
   look: Look;
@@ -17,7 +18,8 @@ type Props = {
 };
 
 export function Settings({ look, previewLook, saveLook, account }: Props) {
-  const [open, setOpen] = useState(SECTIONS[0]);
+  // An address like /settings#extension opens that section.
+  const [open, setOpen] = useState(SECTIONS.find((name) => `#${name}` === location.hash) ?? SECTIONS[0]);
 
   return (
     <main className="page settings">
@@ -29,6 +31,7 @@ export function Settings({ look, previewLook, saveLook, account }: Props) {
       </nav>
       <section key={open} className="scrolls">
         {open === "customization" && <Customization look={look} previewLook={previewLook} saveLook={saveLook} />}
+        {open === "extension" && <ExtensionSettings />}
         {open === "account" && <AccountSettings account={account} />}
         {open === "local data" && <LocalData />}
       </section>
