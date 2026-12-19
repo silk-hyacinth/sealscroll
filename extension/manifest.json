@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "description": "Tracks time per site and how far you scroll on social media. Data stays on this computer unless you log in.",
   "permissions": ["tabs", "storage", "idle", "alarms"],
-  "host_permissions": ["http://localhost/*"],
+  "host_permissions": ["https://sealscroll.com/*", "http://localhost/*"],
   "background": { "service_worker": "background.js" },
-  "externally_connectable": { "matches": ["http://localhost/*"] },
+  "externally_connectable": { "matches": ["https://sealscroll.com/*", "http://localhost/*"] },
   "options_page": "settings.html",
   "action": {
     "default_popup": "popup.html",

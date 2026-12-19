@@ -1,4 +1,9 @@
 {$SITE_ADDRESS} {
+	encode # compresses what it sends
+	request_body {
+		max_size 5MB
+	}
+
 	handle /api/* {
 		reverse_proxy api:3000
 	}
@@ -8,4 +13,9 @@
 		try_files {path} /index.html # pages like /settings are all drawn by index.html
 		file_server
 	}
+}
+
+# sends www.sealscroll.com to sealscroll.com
+{$WWW_ADDRESS} {
+	redir https://{$SITE_ADDRESS}{uri}
 }

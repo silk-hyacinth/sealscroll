@@ -16,16 +16,16 @@ services:
       - db
 
   caddy:
-    image: caddy:2
+    build: ../web
     restart: unless-stopped
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS}
+      WWW_ADDRESS: ${WWW_ADDRESS:-http://www.localhost}
     ports:
       - "80:80"
       - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ../web/dist:/srv/web:ro
       - caddy_data:/data
     depends_on:
       - api

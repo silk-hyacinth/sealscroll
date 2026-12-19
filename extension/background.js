@@ -97,8 +97,9 @@ chrome.runtime.onMessageExternal.addListener((msg, sender, reply) => {
   else if (msg?.type === "setTheme") {
     const { theme, color, ink } = msg; // color and ink are the background and text colors of the flat theme
     chrome.storage.local.set({ theme, color, ink }).then(() => reply(true));
-  } else if (msg?.type === "loggedIn") chrome.storage.local.set({ uploads: true }).then(upload).then(reply);
-  else if (msg?.type === "loggedOut") chrome.storage.local.set({ uploads: false }).then(() => reply(true));
+  } else if (msg?.type === "loggedIn") {
+    chrome.storage.local.set({ uploadTo: sender.origin }).then(upload).then(reply);
+  } else if (msg?.type === "loggedOut") chrome.storage.local.set({ uploadTo: null }).then(() => reply(true));
   else return;
   return true; // keeps the line open until reply is called
 });
