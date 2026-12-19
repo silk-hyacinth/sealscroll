@@ -83,3 +83,14 @@ chrome.runtime.onMessage.addListener((msg) => {
   const px = Number(msg?.scroll);
   if (domain && px > 0 && px < 1e7) add(domain, "scroll", Math.round(px));
 });
+
+// Messages from the website, which reads your data for the heatmap and sends its theme over for
+// the popup. Only the addresses under "externally_connectable" in manifest.json can send these.
+chrome.runtime.onMessageExternal.addListener((msg, sender, reply) => {
+  if (msg?.type === "getUsage") chrome.storage.local.get(null).then(reply);
+  else if (msg?.type === "setTheme") {
+    const { theme, color, ink } = msg; // color and ink are the background and text colors of the flat theme
+    chrome.storage.local.set({ theme, color, ink }).then(() => reply(true));
+  } else return;
+  return true; // keeps the line open until reply is called
+});

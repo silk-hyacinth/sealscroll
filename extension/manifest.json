@@ -5,6 +5,7 @@
   "description": "Tracks time per site and how far you scroll on social media. Data stays on this computer.",
   "permissions": ["tabs", "storage", "idle", "alarms"],
   "background": { "service_worker": "background.js" },
+  "externally_connectable": { "matches": ["http://localhost/*"] },
   "options_page": "settings.html",
   "action": {
     "default_popup": "popup.html",

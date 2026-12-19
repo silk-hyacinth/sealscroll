@@ -1,0 +1,164 @@
+// The pixel art animals, drawn as text with one letter per pixel.
+
+// What color each letter is. A "." is see-through.
+export const COLORS: Record<string, string> = {
+  k: "#2f3440", // outline
+  g: "#8f98a6", // fur
+  h: "#b7bfcb", // fur highlight
+  l: "#d8dde4", // belly
+  w: "#ffffff", // eye shine, and the birds' faces and bellies
+  p: "#f0a3b1", // blush
+  n: "#5a4148", // nose
+  d: "#4a5162", // feather highlight
+  y: "#f7c65b", // the puffin's beak goes y, o, r from its face to the tip
+  o: "#f08a3c",
+  r: "#d9482b",
+};
+
+// Leaping seal, facing right, front flipper reaching down to hold its phone.
+export const LEAP_A = [
+  ".....................kkkkkk.......",
+  ".................kkkkhhhggggkk....",
+  "..............kkkghhhhggggggggk...",
+  "............kkgghhgggggggggggggk..",
+  "..........kkggggggggggggggkkggggk.",
+  "........kkggggggggggggggggwkggggk.",
+  "......kkggggggggggggggggggkkgggggk",
+  "kk.kkkggggggggggggggggggggppgggggn",
+  "kgkkgggggggggggggggggllllllllggkk.",
+  "kggkggggggggggllllllllllllllkk....",
+  "kgk.kkgggggllllllllllllllgggkk....",
+  "kk.....kkkkllllllllllkkkkggggg....",
+  "...........kkkkkkkkkkkkkkkgggg....",
+  "..........................kgggggk.",
+  "...........................kkkkk..",
+];
+// Frame B flicks the tail up.
+const TAIL_B: Record<number, string> = { 6: "kk..", 7: "kgkk", 8: "kggk", 9: "kgkk", 10: "kk..", 11: "...." };
+export const LEAP_B = LEAP_A.map((row, i) => (TAIL_B[i] ? TAIL_B[i] + row.slice(4) : row));
+
+// Seal head poking out of the water. Frame B blinks.
+export const HEAD_A = [
+  "....kkkkkkkk....",
+  "..kkhhhgggggkk..",
+  ".khhggggggggggk.",
+  "khgggggggggggggk",
+  "kgggwkggggwkgggk",
+  "kgggkkggggkkgggk",
+  "kgppgggnngggppgk",
+  "kgglllkllklllggk",
+  "kggglllkklllgggk",
+  "kggggggggggggggk",
+  "kggggggggggggggk",
+  "kggggggggggggggk",
+];
+export const HEAD_B = HEAD_A.map((row, i) => (i === 4 ? "kggggggggggggggk" : row));
+
+// Seal resting on land with its head up, facing right. Frame B blinks and lifts its tail.
+export const SIT_A = [
+  "................kkkkkk....",
+  "...............khhhgggkk..",
+  "..............khhggggggk..",
+  "..............khgggwkggk..",
+  "kkk...........kggggkkgggk.",
+  "kggk.........kgggggppggnk.",
+  ".kggk....kkkkkggggglllggk.",
+  "..kggkkkkhhhggggggllllkk..",
+  "...kgggghhgggggggglllk....",
+  "...kkgggggggggggglllllk...",
+  "....kkggggggglllllllllk...",
+  "......kkkklllllllkkggggk..",
+  "..........kkkkkkk..kkkkk..",
+];
+const SIT_TAIL_B: Record<number, string> = { 3: "kkk..", 4: "kggk.", 5: "kggk.", 6: ".kggk" };
+export const SIT_B = SIT_A.map((row, i) =>
+  (SIT_TAIL_B[i] ? SIT_TAIL_B[i] + row.slice(5) : row).replace("wk", i === 3 ? "gg" : "wk"),
+);
+
+// Puffin flying to the right, with its wing up and then down.
+export const PUFFIN_A = [
+  ".....kkk.................",
+  ".....kddkk...............",
+  "......kdddkk.............",
+  "......kkdddkk............",
+  ".......kkdddkk..kkkk.....",
+  "........kkdddkkkkkkkk....",
+  "kk.......kkddkkkkwwwwyo..",
+  "kkkk...kkkkkkkkkwwkkwyoo.",
+  ".kkkkkkkkkkkkkkkwwkkwyoor",
+  "...kkkkkkkkkkkkkkwwwwyor.",
+  ".....kkwwwwwkkkkkkwwl....",
+  "...oolwwwwwwwwwwwwwl.....",
+  "..oo...lllwwwwwwlll......",
+  "..........lllll..........",
+  ".........................",
+  ".........................",
+  ".........................",
+];
+export const PUFFIN_B = [
+  ".........................",
+  ".........................",
+  ".........................",
+  "................kkkk.....",
+  "...............kkkkkk....",
+  "kk.............kkwwwwyo..",
+  "kkkk...kkkkkkkkkwwkkwyoo.",
+  ".kkkkkkkkkkkkkkkwwkkwyoor",
+  "...kkkkkkdddkkkkkwwwwyor.",
+  ".....kwwkdddkkkkkkwwl....",
+  "...oolwkdddkkwwwwwwl.....",
+  "..oo...kdddkwwwwlll......",
+  "......kdddkklll..........",
+  "......kddkk..............",
+  ".....kddkk...............",
+  ".....kkk.................",
+  ".........................",
+];
+
+// Penguin waddling to the right, leaning one way and then the other.
+export const PENGUIN_A = [
+  ".....kkkkk......",
+  "....kkkkkkk.....",
+  "...kkkkkkkkk....",
+  "...kkkkkwwkk....",
+  "...kkkkwwkwkoo..",
+  "...kkkkwwwwkooo.",
+  "...kkkkywwkk....",
+  "...kkkyywwwk....",
+  "..kkkkwwwwwwk...",
+  ".kkdkkwwwwwwk...",
+  ".kddkwwwwwwwwk..",
+  "kkddkwwwwwwwwk..",
+  "kkdkkwwwwwwwwk..",
+  "kkk.kwwwwwwwwk..",
+  "....kkwwwwwwkk..",
+  ".....kkllllkk...",
+  "....ooo.kk......",
+  "........ooo.....",
+];
+export const PENGUIN_B = [
+  "................",
+  "......kkkkk.....",
+  ".....kkkkkkk....",
+  "....kkkkkkkkk...",
+  "....kkkkkwwkk...",
+  "....kkkkwwkwkoo.",
+  "....kkkkwwwwkooo",
+  "....kkkkywwkk...",
+  "...kkkyywwwwk...",
+  "..kkkkwwwwwwk...",
+  ".kkdkkwwwwwwwk..",
+  "kkddkwwwwwwwwk..",
+  "kddkkwwwwwwwwk..",
+  "kkk.kwwwwwwwwk..",
+  "....kkwwwwwwkk..",
+  ".....kkllllkk...",
+  "......kk.ooo....",
+  ".....ooo........",
+];
+
+// The animals people can put beside their username, each with its two frames. To add one, draw it above.
+export const ANIMALS: Record<string, [string[], string[]]> = {
+  puffin: [PUFFIN_A, PUFFIN_B],
+  penguin: [PENGUIN_A, PENGUIN_B],
+};

@@ -1,13 +1,21 @@
 // sealscroll popup: a small pixel-art scene with two frames.
 // Everything is drawn at 100x64 "real" pixels and scaled up 3x by CSS.
 
+import { THEME } from "./theme.js";
+
 const W = 100;
 const H = 64;
 const ctx = document.getElementById("scene").getContext("2d");
 
-const PAPER = getComputedStyle(document.documentElement).getPropertyValue("--paper").trim(); // set by the theme
-const INK = "#3d4250";
-const SEA = { line: "#4fa6c8", body: "#86cfe3", deep: "#74c2da", streak: "#b3e4ef", foam: "#ffffff" };
+const WINTER = THEME === "winter cliffs";
+
+// set by the theme
+const styles = getComputedStyle(document.documentElement);
+const PAPER = styles.getPropertyValue("--paper").trim();
+const INK = styles.getPropertyValue("--ink").trim();
+const SEA = WINTER
+  ? { line: "#4d8794", body: "#7fb0b8", deep: "#5b919c", streak: "#a9ced1", foam: "#ffffff" }
+  : { line: "#4fa6c8", body: "#86cfe3", deep: "#74c2da", streak: "#b3e4ef", foam: "#ffffff" };
 const SPARK = "#e9a94f";
 
 // Sprite colors, one letter each. "." is see-through.
@@ -135,24 +143,28 @@ function phone(x, y, tick) {
   }
 }
 
-// Sunset theme: bands of color from the top of the sky down to the horizon,
-// with dithered edges between them, and a big sun sinking behind the water.
+// Skies are bands of color from the top down to the horizon, with dithered edges between them.
 const SUNSET = [[0, "#e7b6cf"], [12, "#f3bcc6"], [22, "#f8cbb9"], [31, "#fbd9b0"], [38, "#fde6bd"]];
+const DUSK = [[0, "#a7b1d6"], [10, "#b7b2d5"], [19, "#cdb9d3"], [27, "#e6c5c9"], [33, "#f6d6ae"], [38, "#fce4a4"]];
 const SUN = { x: 80, y: 42, r: 9, color: "#ff9f82", core: "#ffb98e", glint: "#ffe2b0" };
 
-function sunsetSky() {
-  SUNSET.forEach(([top, color], i) => {
-    const bottom = SUNSET[i + 1]?.[0] ?? H;
+function sky(bands) {
+  bands.forEach(([top, color], i) => {
+    const bottom = bands[i + 1]?.[0] ?? H;
     ctx.fillStyle = color;
     ctx.fillRect(0, top, W, bottom - top);
     // speckle the next band's color into the last two rows of this one
-    const next = SUNSET[i + 1]?.[1];
+    const next = bands[i + 1]?.[1];
     if (!next) return;
     for (let x = 0; x < W; x++) {
       if (x % 4 === 0) px(x, bottom - 2, next);
       if (x % 2 === 1) px(x, bottom - 1, next);
     }
   });
+}
+
+// Sunset theme: a big sun sinking behind the water.
+function sun() {
   for (let y = SUN.y - SUN.r; y <= SUN.y; y++) {
     for (let x = SUN.x - SUN.r; x <= SUN.x + SUN.r; x++) {
       const d = (x - SUN.x) ** 2 + (y - SUN.y) ** 2;
@@ -171,9 +183,27 @@ function sunGlints(frame) {
   });
 }
 
+// Winter cliffs theme: snow falling, and settling on the flying seal's back.
+const SNOW = "#f7f6fc";
+function snowfall(tick) {
+  for (let i = 0; i < 24; i++) px((i * 37 + (tick >> 1)) % W, (i * 17 + tick * (1 + (i % 2))) % 42, SNOW);
+}
+function snowOnSeal(x, y) {
+  for (let i = 9; i < 29; i++) {
+    const top = LEAP_A.findIndex((row) => row[i] !== ".");
+    ctx.fillStyle = SNOW;
+    ctx.fillRect(x + i, y + top - 1, 1, 2);
+  }
+}
+
 function draw(frame, tick) {
-  if (THEME === "sunset") sunsetSky();
-  else {
+  if (THEME === "sunset") {
+    sky(SUNSET);
+    sun();
+  } else if (WINTER) {
+    sky(DUSK);
+    snowfall(tick);
+  } else {
     ctx.fillStyle = PAPER;
     ctx.fillRect(0, 0, W, H);
   }
@@ -184,6 +214,7 @@ function draw(frame, tick) {
   const sealY = frame ? 6 : 8;
   phone(90, sealY + 9, tick); // drawn first so the flipper wraps over it
   sprite(frame ? LEAP_B : LEAP_A, 60, sealY);
+  if (WINTER) snowOnSeal(60, sealY);
   const drops = frame
     ? [[56, 27], [54, 32], [52, 37], [48, 39]]
     : [[57, 24], [55, 29], [53, 34], [51, 38], [49, 38]];

@@ -1,0 +1,58 @@
+// Logs people in and out, and loads and saves their account.
+import type { Look } from "./look.ts";
+
+export type Account = {
+  email: string;
+  username: string | null; // null until they pick one
+  look: Look | null; // null until they save one
+};
+
+function send(method: string, path: string, body: object) {
+  return fetch(path, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    keepalive: true, // lets it finish even if you leave the page right away
+  });
+}
+
+// Returns null if nobody is logged in, or if the API is down.
+export async function loadAccount(): Promise<Account | null> {
+  try {
+    const session = await (await fetch("/api/auth/get-session")).json();
+    if (!session) return null;
+    const profile = await (await fetch("/api/profile")).json();
+    return {
+      email: session.user.email,
+      username: profile?.username ?? null,
+      look: profile?.theme ? { theme: profile.theme, color: profile.color, animal: profile.animal ?? "puffin" } : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+// Goes to Google, which sends the browser back to the main page afterwards.
+export async function logIn() {
+  const res = await send("POST", "/api/auth/sign-in/social", { provider: "google", callbackURL: "/" });
+  location.href = (await res.json()).url;
+}
+
+export async function logOut() {
+  await send("POST", "/api/auth/sign-out", {});
+  location.href = "/";
+}
+
+// Returns { username } if it was saved, or { error } saying what was wrong with it.
+export async function saveUsername(username: string): Promise<{ username?: string; error?: string }> {
+  try {
+    return await (await send("PUT", "/api/profile", { username })).json();
+  } catch {
+    return { error: "couldn't save that, try again in a bit" };
+  }
+}
+
+// Saves the theme and animal to the account, so they follow you to other computers and other people can see them.
+export function saveAccountLook(look: Look) {
+  return send("PUT", "/api/profile/look", look).catch(() => {}); // they're still saved in this browser
+}

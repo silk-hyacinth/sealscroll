@@ -1,7 +1,11 @@
-// Loaded first on every page: applies the saved theme before anything is drawn.
-// Themes: "blue" (default), "cream", "sunset". Colors live in style.css.
-let THEME = "blue";
-try {
-  THEME = localStorage.getItem("theme") || THEME;
-} catch {}
-document.documentElement.dataset.theme = THEME;
+// Applies the theme picked on the website. Its colors are in style.css, except for the flat theme,
+// where people pick their own.
+const saved = await chrome.storage.local.get(["theme", "color", "ink"]);
+export const THEME = saved.theme ?? "flat";
+
+const root = document.documentElement;
+root.dataset.theme = THEME;
+if (THEME === "flat" && saved.color) {
+  root.style.setProperty("--paper", saved.color);
+  root.style.setProperty("--ink", saved.ink);
+}

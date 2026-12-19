@@ -5,6 +5,7 @@
 
 	handle {
 		root * /srv/web
+		try_files {path} /index.html # pages like /settings are all drawn by index.html
 		file_server
 	}
 }

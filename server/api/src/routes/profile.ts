@@ -1,0 +1,59 @@
+// Reads and saves the logged-in person's profile, which is their username and how their page looks.
+import { Hono } from "hono";
+import { z } from "zod";
+import { requireUser } from "../auth.ts";
+import { sql } from "../db.ts";
+
+export const profile = new Hono<{ Variables: { userId: string } }>();
+
+profile.use(requireUser);
+
+const Username = z.object({
+  username: z.string().toLowerCase().regex(/^[a-z0-9_]{3,20}$/),
+});
+const Look = z.object({
+  theme: z.string().regex(/^[a-z ]{1,30}$/),
+  color: z.string().regex(/^#[0-9a-f]{6}$/),
+  animal: z.string().regex(/^[a-z ]{1,30}$/),
+});
+
+// Sends back { username, theme, color, animal }, or null if they haven't picked a username yet.
+profile.get("/", async (c) => {
+  const [row] = await sql`select username, theme, color, animal from profile where user_id = ${c.get("userId")}`;
+  return c.json(row ?? null);
+});
+
+// Saves their username, replacing the old one if they had one.
+profile.put("/", async (c) => {
+  const body = Username.safeParse(await c.req.json().catch(() => null));
+  if (!body.success) {
+    return c.json({ error: "use 3 to 20 letters, numbers or underscores" }, 400);
+  }
+
+  const { username } = body.data;
+  try {
+    await sql`
+      insert into profile (user_id, username) values (${c.get("userId")}, ${username})
+      on conflict (user_id) do update set username = excluded.username
+    `;
+  } catch (err: any) {
+    // Postgres uses code 23505 when a "unique" column already has that value.
+    if (err.code === "23505") return c.json({ error: "that username is taken" }, 409);
+    throw err;
+  }
+  return c.json({ username });
+});
+
+// Saves how their page looks. They need a username first, because that's what creates the profile.
+profile.put("/look", async (c) => {
+  const body = Look.safeParse(await c.req.json().catch(() => null));
+  if (!body.success) return c.json({ error: "that isn't a valid look" }, 400);
+
+  const { theme, color, animal } = body.data;
+  const saved = await sql`
+    update profile set theme = ${theme}, color = ${color}, animal = ${animal}
+    where user_id = ${c.get("userId")}
+  `;
+  if (!saved.count) return c.json({ error: "pick a username first" }, 409);
+  return c.json(body.data);
+});

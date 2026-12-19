@@ -1,0 +1,73 @@
+// Draws the header and the seals on every page, and picks the page from the address.
+import { useEffect, useLayoutEffect, useState } from "react";
+import { loadAccount, saveAccountLook, type Account } from "./account.ts";
+import { loadDays, type Days } from "./data.ts";
+import { Gear } from "./Gear.tsx";
+import { Login } from "./Login.tsx";
+import { applyLook, rememberLook, savedLook, type Look } from "./look.ts";
+import { PickUsername } from "./PickUsername.tsx";
+import { Scene } from "./Scene.tsx";
+import { Settings } from "./Settings.tsx";
+import { themes } from "./themes/index.ts";
+import { Tracker } from "./Tracker.tsx";
+
+export function App() {
+  const [look, setLook] = useState(savedLook);
+  const [account, setAccount] = useState<Account | null>(); // undefined while loading, null if logged out
+  const [days, setDays] = useState<Days | null>(); // undefined while loading, null if there's no extension
+
+  useLayoutEffect(() => applyLook(look), [look]);
+
+  useEffect(() => {
+    loadDays().then(setDays);
+    loadAccount().then((loaded) => {
+      setAccount(loaded);
+      // What the account has wins over this browser. If it has nothing yet, it gets what this browser has.
+      if (loaded?.look) {
+        setLook(loaded.look);
+        rememberLook(loaded.look);
+      } else if (loaded?.username) saveAccountLook(savedLook());
+    });
+  }, []);
+
+  function saveLook(next: Look) {
+    setLook(next);
+    rememberLook(next);
+    if (account?.username) saveAccountLook(next);
+  }
+
+  function page() {
+    if (account === undefined || days === undefined) return null;
+    if (account && !account.username) {
+      return (
+        <PickUsername
+          onSaved={(username) => {
+            setAccount({ ...account, username });
+            saveAccountLook(look);
+          }}
+        />
+      );
+    }
+    if (location.pathname === "/settings") {
+      return <Settings look={look} previewLook={setLook} saveLook={saveLook} account={account} days={days} />;
+    }
+    if (!days) {
+      return <p className="missing">Can't find the sealscroll extension. Install it in Chrome, then refresh this page.</p>;
+    }
+    return <Tracker days={days} username={account?.username} animal={look.animal} />;
+  }
+
+  return (
+    <>
+      <Scene theme={themes[look.theme] ?? themes.flat} />
+      <header className="top">
+        <div>
+          <h1><a href="/">sealscroll</a></h1>
+          <a href="/settings" className="gear" aria-label="settings"><Gear /></a>
+        </div>
+        {account !== undefined && <Login account={account} />}
+      </header>
+      {page()}
+    </>
+  );
+}

@@ -7,9 +7,6 @@ export const usage = new Hono<{ Variables: { userId: string } }>();
 
 usage.use(requireUser); // every route below needs a login
 
-// TEMPORARY: everyone is "me" until we add login in step 5.
-const USER_ID = "me";
-
 // format of valid upload
 const Day = z.iso.date(); // "2026-12-18"
 const Upload = z.object({
