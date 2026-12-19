@@ -1,7 +1,15 @@
 // The local data section of settings, listing everything the extension has saved on this computer.
-import { dayName, format, total, type Days } from "./data.ts";
+import { useEffect, useState } from "react";
+import { dayName, format, loadLocalDays, total, type Days } from "./data.ts";
 
-export function LocalData({ days }: { days: Days | null }) {
+export function LocalData() {
+  const [days, setDays] = useState<Days | null>(); // undefined while loading, null if there's no extension
+
+  useEffect(() => {
+    loadLocalDays().then(setDays);
+  }, []);
+
+  if (days === undefined) return null;
   if (!days) return <p>Can't find the sealscroll extension, which is where your data is kept.</p>;
 
   const dates = Object.keys(days).sort().reverse(); // newest first

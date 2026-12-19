@@ -1,4 +1,5 @@
 // Logs people in and out, and loads and saves their account.
+import { askExtension } from "./extension.ts";
 import type { Look } from "./look.ts";
 
 export type Account = {
@@ -39,6 +40,7 @@ export async function logIn() {
 }
 
 export async function logOut() {
+  await askExtension({ type: "loggedOut" }); // stops the uploads
   await send("POST", "/api/auth/sign-out", {});
   location.href = "/";
 }

@@ -1,7 +1,7 @@
 // Draws the header and the seals on every page, and picks the page from the address.
 import { useEffect, useLayoutEffect, useState } from "react";
 import { loadAccount, saveAccountLook, type Account } from "./account.ts";
-import { loadDays, type Days } from "./data.ts";
+import { loadAccountDays, loadLocalDays, type Days } from "./data.ts";
 import { Gear } from "./Gear.tsx";
 import { Login } from "./Login.tsx";
 import { applyLook, rememberLook, savedLook, type Look } from "./look.ts";
@@ -14,14 +14,14 @@ import { Tracker } from "./Tracker.tsx";
 export function App() {
   const [look, setLook] = useState(savedLook);
   const [account, setAccount] = useState<Account | null>(); // undefined while loading, null if logged out
-  const [days, setDays] = useState<Days | null>(); // undefined while loading, null if there's no extension
+  const [days, setDays] = useState<Days | null>(); // undefined while loading, null if they couldn't be found
 
   useLayoutEffect(() => applyLook(look), [look]);
 
   useEffect(() => {
-    loadDays().then(setDays);
     loadAccount().then((loaded) => {
       setAccount(loaded);
+      (loaded ? loadAccountDays() : loadLocalDays()).then(setDays);
       // What the account has wins over this browser. If it has nothing yet, it gets what this browser has.
       if (loaded?.look) {
         setLook(loaded.look);
@@ -49,7 +49,7 @@ export function App() {
       );
     }
     if (location.pathname === "/settings") {
-      return <Settings look={look} previewLook={setLook} saveLook={saveLook} account={account} days={days} />;
+      return <Settings look={look} previewLook={setLook} saveLook={saveLook} account={account} />;
     }
     if (!days) {
       return <p className="missing">Can't find the sealscroll extension. Install it in Chrome, then refresh this page.</p>;

@@ -28,8 +28,13 @@ export async function setUpAuthTables() {
 
 // put in front of any route that needs a logged-in user.
 export const requireUser = defineMiddleware<{ Variables: { userId: string } }>(async (c, next) => {
-  const session = await auth.api.getSession({ headers: c.req.raw.headers });
+  const { response: session, headers } = await auth.api.getSession({
+    headers: c.req.raw.headers,
+    returnHeaders: true,
+  });
   if (!session) return c.json({ error: "not logged in" }, 401);
+  // Better Auth renews the login cookie now and then, so people who use the app stay logged in.
+  for (const cookie of headers.getSetCookie()) c.header("Set-Cookie", cookie, { append: true });
   c.set("userId", session.user.id);
   await next();
 });

@@ -4,6 +4,8 @@
 // time = seconds looking at it, scroll = CSS pixels scrolled (social sites only),
 // background = seconds it played sound while you weren't looking at it.
 
+importScripts("upload.js");
+
 const HEARTBEAT_SECONDS = 15;
 
 function thisHour() {
@@ -35,16 +37,20 @@ function siteOf(url) {
 // Writes go through one queue so a heartbeat and a scroll report
 // can't read the same hour at once and overwrite each other.
 let queue = Promise.resolve();
+function inOrder(job) {
+  queue = queue.then(job).catch(console.error);
+  return queue;
+}
+
 function add(domain, field, amount) {
-  queue = queue
-    .then(async () => {
-      const hour = thisHour();
-      const { [hour]: data = {} } = await chrome.storage.local.get(hour);
-      const entry = (data[domain] ??= { time: 0, scroll: 0, background: 0 });
-      entry[field] = (entry[field] ?? 0) + amount; // older entries have no background
-      await chrome.storage.local.set({ [hour]: data });
-    })
-    .catch(console.error);
+  return inOrder(async () => {
+    const hour = thisHour();
+    const { [hour]: data = {}, unsent = [] } = await chrome.storage.local.get([hour, "unsent"]);
+    const entry = (data[domain] ??= { time: 0, scroll: 0, background: 0 });
+    entry[field] = (entry[field] ?? 0) + amount; // older entries have no background
+    if (!unsent.includes(hour)) unsent.push(hour); // tells upload.js to send this hour
+    await chrome.storage.local.set({ [hour]: data, unsent });
+  });
 }
 
 // The tab you're looking at, or undefined if Chrome isn't the app in front.
@@ -84,13 +90,15 @@ chrome.runtime.onMessage.addListener((msg) => {
   if (domain && px > 0 && px < 1e7) add(domain, "scroll", Math.round(px));
 });
 
-// Messages from the website, which reads your data for the heatmap and sends its theme over for
-// the popup. Only the addresses under "externally_connectable" in manifest.json can send these.
+// Messages from the website, which reads your data for the heatmap, sends its theme over for the
+// popup, and says when you log in or out. Only the addresses under "externally_connectable" in manifest.json can send these.
 chrome.runtime.onMessageExternal.addListener((msg, sender, reply) => {
   if (msg?.type === "getUsage") chrome.storage.local.get(null).then(reply);
   else if (msg?.type === "setTheme") {
     const { theme, color, ink } = msg; // color and ink are the background and text colors of the flat theme
     chrome.storage.local.set({ theme, color, ink }).then(() => reply(true));
-  } else return;
+  } else if (msg?.type === "loggedIn") chrome.storage.local.set({ uploads: true }).then(upload).then(reply);
+  else if (msg?.type === "loggedOut") chrome.storage.local.set({ uploads: false }).then(() => reply(true));
+  else return;
   return true; // keeps the line open until reply is called
 });

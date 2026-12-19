@@ -4,7 +4,6 @@ import { useState } from "react";
 import type { Account } from "./account.ts";
 import { AccountSettings } from "./AccountSettings.tsx";
 import { Customization } from "./Customization.tsx";
-import type { Days } from "./data.ts";
 import { LocalData } from "./LocalData.tsx";
 import type { Look } from "./look.ts";
 
@@ -15,10 +14,9 @@ type Props = {
   previewLook: (look: Look) => void;
   saveLook: (look: Look) => void;
   account: Account | null;
-  days: Days | null;
 };
 
-export function Settings({ look, previewLook, saveLook, account, days }: Props) {
+export function Settings({ look, previewLook, saveLook, account }: Props) {
   const [open, setOpen] = useState(SECTIONS[0]);
 
   return (
@@ -32,7 +30,7 @@ export function Settings({ look, previewLook, saveLook, account, days }: Props) 
       <section key={open} className="scrolls">
         {open === "customization" && <Customization look={look} previewLook={previewLook} saveLook={saveLook} />}
         {open === "account" && <AccountSettings account={account} />}
-        {open === "local data" && <LocalData days={days} />}
+        {open === "local data" && <LocalData />}
       </section>
     </main>
   );

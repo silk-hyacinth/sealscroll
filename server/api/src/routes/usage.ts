@@ -1,3 +1,4 @@
+// Saves and sends back how much time people spent on each site.
 import { Hono } from "hono";
 import { z } from "zod";
 import { sql } from "../db.ts";
@@ -13,14 +14,16 @@ const Upload = z.object({
   deviceId: z.string().min(1).max(100),
   rows: z
     .array(
-      z.object({
-        day: Day,
-        hour: z.number().int().min(0).max(23),
-        domain: z.string().min(1).max(253),
-        seconds: z.number().int().min(0).max(7200),
-        scrollPx: z.number().int().min(0).max(1_000_000_000),
-        backgroundSeconds: z.number().int().min(0).max(7200),
-      }),
+      z
+        .object({
+          day: Day,
+          hour: z.number().int().min(-1).max(23), // -1 is a whole day, from before the extension saved hours
+          domain: z.string().min(1).max(253),
+          seconds: z.number().int().min(0).max(86_400),
+          scrollPx: z.number().int().min(0).max(1_000_000_000),
+          backgroundSeconds: z.number().int().min(0).max(86_400),
+        })
+        .refine((r) => r.hour === -1 || (r.seconds <= 7200 && r.backgroundSeconds <= 7200), "too long for one hour"),
     )
     .min(1)
     .max(5000),
@@ -57,31 +60,17 @@ usage.post("/", async (c) => {
   return c.json({ saved: rows.length });
 });
 
-// Read: total per day for the past year (for the heatmap).
+// Read: everything, added up across your devices, like { "2026-12-18": { "reddit.com": { time, scroll, background } } }.
 usage.get("/", async (c) => {
-  const days = await sql`
-    select day::text, sum(seconds)::int as seconds, sum(scroll_px)::float8 as "scrollPx",
-           sum(background_seconds)::int as "backgroundSeconds"
+  const rows = await sql`
+    select day::text, domain, sum(seconds)::int as time, sum(scroll_px)::float8 as scroll,
+           sum(background_seconds)::int as background
     from usage
-    where user_id = ${c.get("userId")} and day > current_date - 366
-    group by day
-    order by day
+    where user_id = ${c.get("userId")}
+    group by day, domain
   `;
+
+  const days: Record<string, Record<string, object>> = {};
+  for (const { day, domain, ...totals } of rows) (days[day] ??= {})[domain] = totals;
   return c.json(days);
-});
-
-// Read: each site on one day, most time first.
-usage.get("/:day", async (c) => {
-  const day = Day.safeParse(c.req.param("day"));
-  if (!day.success) return c.json({ error: "day must look like 2026-12-18" }, 400);
-
-  const sites = await sql`
-    select domain, sum(seconds)::int as seconds, sum(scroll_px)::float8 as "scrollPx",
-           sum(background_seconds)::int as "backgroundSeconds"
-    from usage
-    where user_id = ${c.get("userId")} and day = ${day.data}
-    group by domain
-    order by seconds desc, "backgroundSeconds" desc
-  `;
-  return c.json(sites);
 });

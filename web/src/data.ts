@@ -1,4 +1,4 @@
-// Gets your data from the extension, and has small helpers for adding it up and showing it.
+// Gets your data from the extension or your account, and has small helpers for adding it up and showing it.
 import { askExtension } from "./extension.ts";
 
 export type Totals = { time: number; scroll: number; background: number };
@@ -6,8 +6,24 @@ export type Stat = keyof Totals;
 export type Day = Record<string, Totals>; // "reddit.com" -> its totals
 export type Days = Record<string, Day>; // "2026-12-18" -> that day's sites
 
-// Asks the extension for everything it has saved, and returns null if it isn't there.
-export async function loadDays(): Promise<Days | null> {
+// What's in your account, from every computer you use. The extension uploads first, so it's up to date.
+export async function loadAccountDays(): Promise<Days | null> {
+  const uploaded = await askExtension({ type: "loggedIn" });
+  if (!uploaded) {
+    // If the extension is here but couldn't upload, its own data is the most complete.
+    const local = await loadLocalDays();
+    if (local) return local;
+  }
+  try {
+    const res = await fetch("/api/usage");
+    return res.ok ? await res.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+// Everything the extension has saved on this computer, or null if it isn't here.
+export async function loadLocalDays(): Promise<Days | null> {
   const saved: Record<string, Day> | null = await askExtension({ type: "getUsage" });
   if (!saved) return null;
 
