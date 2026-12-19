@@ -108,7 +108,11 @@ chrome.runtime.onMessageExternal.addListener((msg, sender, reply) => {
   } else if (msg?.type === "loggedIn") {
     chrome.storage.local.set({ uploadTo: sender.origin }).then(upload).then(reply);
   } else if (msg?.type === "loggedOut") chrome.storage.local.set({ uploadTo: null }).then(() => reply(true));
-  else if (msg?.type === "getSees") getSees().then(reply);
+  // Whether Chrome lets the extension upload to the website, which people can turn off in Chrome's menus.
+  else if (msg?.type === "isAllowed") chrome.permissions.contains({ origins: [`${sender.origin}/*`] }).then(reply);
+  else if (msg?.type === "allow") {
+    chrome.permissions.request({ origins: [`${sender.origin}/*`] }).then(reply, () => reply(false));
+  } else if (msg?.type === "getSees") getSees().then(reply);
   else if (msg?.type === "setSees") setSees(msg).then(() => reply(true));
   // Chrome only shows its question if this came from a click on the website.
   else if (msg?.type === "scrollOn") chrome.permissions.request({ origins: SCROLL_SITES }).then(reply, () => reply(false));

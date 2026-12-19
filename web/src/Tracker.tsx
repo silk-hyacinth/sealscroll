@@ -6,6 +6,7 @@ import { dayKey, type Days, type Stat } from "./data.ts";
 import { DayPanel } from "./DayPanel.tsx";
 import { Heatmap } from "./Heatmap.tsx";
 import { Stats } from "./Stats.tsx";
+import { UploadWarning } from "./UploadWarning.tsx";
 
 const yearOf = (day: string) => Number(day.slice(0, 4));
 
@@ -53,7 +54,7 @@ export function Tracker({ days, username, animal }: Props) {
         <h2>{username ?? "anonymous seal"} <Animal name={animal} /></h2>
         {!username && <p>log in to save data and add friends!</p>}
       </header>
-      <Stats days={days} picked={picked} label={shownSite || category} />
+      <Stats days={days} picked={picked} label={shownSite || (category === "other" ? "other sites" : category)} />
 
       <nav className="years">
         {years.map((y) => (
@@ -84,6 +85,7 @@ export function Tracker({ days, username, animal }: Props) {
       </section>
 
       <DayPanel key={selected} date={selected} day={days[selected]} onSelect={select} />
+      {username && <UploadWarning />}
     </main>
   );
 }

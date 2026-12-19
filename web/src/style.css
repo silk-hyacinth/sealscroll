@@ -188,6 +188,8 @@ footer { position: absolute; right: 24px; bottom: 8px; color: #10262f; }
   z-index: 1;
 }
 
+.warning { grid-column: 1 / -1; margin: 0; text-align: center; }
+
 .controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 0 31px; }
 .legend { margin-left: auto; font-size: 11px; color: var(--faded); }
 .legend .cell { display: inline-block; vertical-align: -2px; }

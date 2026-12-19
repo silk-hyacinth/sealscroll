@@ -23,7 +23,7 @@ export function Stats({ days, picked, label }: { days: Days; picked: Picked; lab
 
   return (
     <section className="stats">
-      <small>{label ? `all time, ${label}:` : "all time totals, all sites:"}</small>
+      <small>{label ? `all time on ${label}:` : "all time totals on all sites:"}</small>
       <div><strong>{format("time", time)}</strong> online</div>
       {/* scrolling is only measured on social sites, so other sites don't show it */}
       {(scroll > 0 || !label) && (
