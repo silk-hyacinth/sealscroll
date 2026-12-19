@@ -6,16 +6,10 @@
 </head>
 <body>
   <h1>sealscroll</h1>
-  <p id="status">asking the API...</p>
-  <script>
-    fetch("/api/health")
-      .then((res) => res.json())
-      .then((data) => {
-        document.getElementById("status").textContent = `API is working. Rows in usage: ${data.usageRows}`;
-      })
-      .catch(() => {
-        document.getElementById("status").textContent = "Could not reach the API.";
-      });
-  </script>
+  <p id="status">loading...</p>
+  <button id="login" hidden>sign in with Google</button>
+  <button id="logout" hidden>sign out</button>
+  <pre id="usage"></pre>
+  <script src="app.js"></script>
 </body>
 </html>

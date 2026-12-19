@@ -1,7 +1,10 @@
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
+import { auth, setUpAuthTables } from "./auth.ts";
 import { sql } from "./db.ts";
 import { usage } from "./routes/usage.ts";
+
+await setUpAuthTables();
 
 const app = new Hono();
 
@@ -10,6 +13,7 @@ app.get("/api/health", async (c) => {
   return c.json({ ok: true, usageRows: row.rows });
 });
 
+app.all("/api/auth/*", (c) => auth.handler(c.req.raw));
 app.route("/api/usage", usage);
 
 serve({ fetch: app.fetch, port: 3000 }, (info) => {

@@ -1,8 +1,11 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { sql } from "../db.ts";
+import { requireUser } from "../auth.ts";
 
-export const usage = new Hono();
+export const usage = new Hono<{ Variables: { userId: string } }>();
+
+usage.use(requireUser); // every route below needs a login
 
 // TEMPORARY: everyone is "me" until we add login in step 5.
 const USER_ID = "me";
@@ -36,7 +39,7 @@ usage.post("/", async (c) => {
 
   const { deviceId, rows } = upload.data;
   const values = rows.map((r) => ({
-    user_id: USER_ID,
+    user_id: c.get("userId"),
     device_id: deviceId,
     day: r.day,
     hour: r.hour,
@@ -63,7 +66,7 @@ usage.get("/", async (c) => {
     select day::text, sum(seconds)::int as seconds, sum(scroll_px)::float8 as "scrollPx",
            sum(background_seconds)::int as "backgroundSeconds"
     from usage
-    where user_id = ${USER_ID} and day > current_date - 366
+    where user_id = ${c.get("userId")} and day > current_date - 366
     group by day
     order by day
   `;
@@ -79,7 +82,7 @@ usage.get("/:day", async (c) => {
     select domain, sum(seconds)::int as seconds, sum(scroll_px)::float8 as "scrollPx",
            sum(background_seconds)::int as "backgroundSeconds"
     from usage
-    where user_id = ${USER_ID} and day = ${day.data}
+    where user_id = ${c.get("userId")} and day = ${day.data}
     group by domain
     order by seconds desc, "backgroundSeconds" desc
   `;
