@@ -1,15 +1,5 @@
 // Lists everything background.js has stored, added up per day, newest first.
-
-function fmtTime(s) {
-  if (s >= 3600) return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
-  if (s >= 60) return `${Math.floor(s / 60)}m`;
-  return `${s}s`;
-}
-
-// 96 CSS pixels = 1 inch, so this is "screen distance", not exact for every monitor.
-function fmtScroll(px) {
-  return px ? `${((px / 96) * 0.0254).toFixed(1)} m` : "";
-}
+import { formatScroll, formatTime } from "./format.js";
 
 function el(tag, text) {
   const node = document.createElement(tag);
@@ -46,7 +36,7 @@ chrome.storage.local.get(null).then((all) => {
     const total = sites.reduce((sum, [, v]) => sum + v.time, 0);
 
     const h2 = el("h2", day + " ");
-    h2.append(el("span", fmtTime(total)));
+    h2.append(el("span", formatTime(total)));
     main.append(h2);
 
     const table = el("table");
@@ -54,9 +44,9 @@ chrome.storage.local.get(null).then((all) => {
       const tr = el("tr");
       tr.append(
         el("td", domain),
-        el("td", v.background ? `${fmtTime(v.background)} bg` : ""),
-        el("td", fmtScroll(v.scroll)),
-        el("td", v.time ? fmtTime(v.time) : "")
+        el("td", v.background ? `${formatTime(v.background)} bg` : ""),
+        el("td", v.scroll ? formatScroll(v.scroll) : ""),
+        el("td", v.time ? formatTime(v.time) : "")
       );
       table.append(tr);
     }

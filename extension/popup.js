@@ -1,6 +1,7 @@
 // sealscroll popup: a small pixel-art scene with two frames.
 // Everything is drawn at 100x64 "real" pixels and scaled up 3x by CSS.
 
+import { formatScroll, formatTime } from "./format.js";
 import { THEME } from "./theme.js";
 
 const W = 100;
@@ -68,7 +69,7 @@ const HEAD_A = [
 ];
 const HEAD_B = HEAD_A.map((row, i) => (i === 4 ? "kggggggggggggggk" : row));
 
-// Tiny lowercase pixel font, just the letters we need.
+// Tiny lowercase pixel font, with just the letters and numbers we need.
 const FONT = {
   s: [".##", "#..", ".#.", "..#", "##."],
   e: [".#.", "#.#", "###", "#..", ".##"],
@@ -77,6 +78,24 @@ const FONT = {
   c: [".##", "#..", "#..", "#..", ".##"],
   r: ["#.#", "##.", "#..", "#..", "#.."],
   o: [".#.", "#.#", "#.#", "#.#", ".#."],
+  t: [".#.", "###", ".#.", ".#.", ".##"],
+  d: ["..#", "..#", ".##", "#.#", ".##"],
+  y: ["#.#", "#.#", ".##", "..#", "##."],
+  h: ["#..", "#..", "##.", "#.#", "#.#"],
+  m: ["##.#.", "#.#.#", "#.#.#", "#.#.#", "#.#.#"],
+  k: ["#..", "#.#", "##.", "##.", "#.#"],
+  0: ["###", "#.#", "#.#", "#.#", "###"],
+  1: [".#.", "##.", ".#.", ".#.", "###"],
+  2: ["##.", "..#", ".#.", "#..", "###"],
+  3: ["##.", "..#", ".#.", "..#", "##."],
+  4: ["#.#", "#.#", "###", "..#", "..#"],
+  5: ["###", "#..", "##.", "..#", "##."],
+  6: [".##", "#..", "###", "#.#", "###"],
+  7: ["###", "..#", ".#.", ".#.", ".#."],
+  8: ["###", "#.#", "###", "#.#", "###"],
+  9: ["###", "#.#", "###", "..#", "##."],
+  ".": [".", ".", ".", ".", "#"],
+  " ": ["..", "..", "..", "..", ".."],
 };
 
 function px(x, y, color) {
@@ -209,6 +228,7 @@ function draw(frame, tick) {
   }
 
   text("sealscroll", 6, 6, INK);
+  today.forEach((line, i) => text(line, 6, 15 + i * 8, INK));
 
   // leaping seal + the droplets it leaves behind
   const sealY = frame ? 6 : 8;
@@ -230,6 +250,21 @@ function draw(frame, tick) {
   if (frame) px(14, 41, SEA.foam);
   else px(35, 41, SEA.foam);
 }
+
+// The lines under the name: today's time, and how far you've scrolled if you turned that on.
+let today = [];
+async function loadToday() {
+  const day = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in local time
+  const saved = await chrome.storage.local.get(null);
+  const sites = Object.entries(saved).filter(([key]) => key.startsWith(day)).flatMap(([, data]) => Object.values(data));
+  const sum = (stat) => sites.reduce((total, site) => total + site[stat], 0);
+
+  today = [`${formatTime(sum("time"))} today`];
+  const origins = chrome.runtime.getManifest().optional_host_permissions;
+  if (await chrome.permissions.contains({ origins })) today.push(formatScroll(sum("scroll")));
+}
+await loadToday();
+chrome.storage.onChanged.addListener(loadToday);
 
 let tick = 0;
 draw(0, 0);
