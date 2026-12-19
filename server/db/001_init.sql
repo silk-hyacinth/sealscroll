@@ -6,6 +6,7 @@ create table usage (
   domain     text        not null,
   seconds    integer     not null default 0,
   scroll_px  bigint      not null default 0,
+  background_seconds integer not null default 0,  -- played sound while not being looked at
   updated_at timestamptz not null default now(),
   primary key (user_id, device_id, day, hour, domain)
 );

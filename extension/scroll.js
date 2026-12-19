@@ -24,7 +24,7 @@ function flush() {
   const px = pending;
   pending = 0;
   try {
-    chrome.runtime.sendMessage({ scroll: px }).catch(() => {});
+    chrome.runtime.sendMessage({ scroll: px, url: location.href }).catch(() => {});
   } catch {
     // extension was reloaded; this old copy of the script can't talk to it anymore
   }
