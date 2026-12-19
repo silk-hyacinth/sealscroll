@@ -10,6 +10,7 @@ import { Scene } from "./Scene.tsx";
 import { Settings } from "./Settings.tsx";
 import { themes } from "./themes/index.ts";
 import { Tracker } from "./Tracker.tsx";
+import { Welcome } from "./Welcome.tsx";
 
 export function App() {
   const [look, setLook] = useState(savedLook);
@@ -51,9 +52,8 @@ export function App() {
     if (location.pathname === "/settings") {
       return <Settings look={look} previewLook={setLook} saveLook={saveLook} account={account} />;
     }
-    if (!days) {
-      return <p className="missing">Can't find the sealscroll extension. Install it in Chrome, then refresh this page.</p>;
-    }
+    if (!days && !account) return <Welcome />;
+    if (!days) return <p className="missing">Couldn't load your data. Try refreshing in a bit.</p>;
     return <Tracker days={days} username={account?.username} animal={look.animal} />;
   }
 
