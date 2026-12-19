@@ -3,10 +3,9 @@
   --paper: #e8f0f1;
   --ink: #3d4250;
   --stripe: color-mix(in oklab, var(--ink) 8%, var(--paper));
-  --sea: #74c2da; /* the same as the deep water in popup.js, so the links sit underwater */
 }
 [data-theme="sunset"] { --paper: #f9e6e4; }
-[data-theme="winter cliffs"] { --paper: #f3f0f7; --ink: #2b3044; --sea: #5b919c; }
+[data-theme="winter cliffs"] { --paper: #f3f0f7; --ink: #2b3044; }
 
 
 body {
@@ -20,18 +19,21 @@ h1, h2, table, a, select { font-family: inherit; }
 a { color: inherit; }
 
 /* popup */
-.popup { width: 300px; }
+.popup { width: 300px; height: 222px; }
+/* fills the whole window, because Chrome can make it slightly bigger than the size above */
 #scene {
-  display: block;
-  width: 300px;
-  height: 192px;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
   image-rendering: pixelated;
 }
 .popup nav {
+  position: fixed;
+  right: 12px;
+  bottom: 6px;
   display: flex;
-  justify-content: space-between;
-  padding: 2px 12px 10px;
-  background: var(--sea);
+  gap: 12px;
   color: #1f4250;
 }
 [data-theme="winter cliffs"] .popup nav { color: #10262f; }

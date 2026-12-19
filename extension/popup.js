@@ -1,11 +1,11 @@
 // sealscroll popup: a small pixel-art scene with two frames.
-// Everything is drawn at 100x64 "real" pixels and scaled up 3x by CSS.
+// Everything is drawn at 100x74 "real" pixels and scaled up 3x by CSS.
 
 import { formatScroll, formatTime } from "./format.js";
 import { THEME } from "./theme.js";
 
 const W = 100;
-const H = 64;
+const H = 74;
 const ctx = document.getElementById("scene").getContext("2d");
 
 const WINTER = THEME === "winter cliffs";
@@ -14,6 +14,7 @@ const WINTER = THEME === "winter cliffs";
 const styles = getComputedStyle(document.documentElement);
 const PAPER = styles.getPropertyValue("--paper").trim();
 const INK = styles.getPropertyValue("--ink").trim();
+const UNDERWATER = getComputedStyle(document.querySelector("nav")).color; // the same as the links
 const SEA = WINTER
   ? { line: "#4d8794", body: "#7fb0b8", deep: "#5b919c", streak: "#a9ced1", foam: "#ffffff" }
   : { line: "#4fa6c8", body: "#86cfe3", deep: "#74c2da", streak: "#b3e4ef", foam: "#ffffff" };
@@ -95,6 +96,7 @@ const FONT = {
   8: ["###", "#.#", "###", "#.#", "###"],
   9: ["###", "#.#", "###", "..#", "##."],
   ".": [".", ".", ".", ".", "#"],
+  ":": [".", "#", ".", "#", "."],
   " ": ["..", "..", "..", "..", ".."],
 };
 
@@ -119,6 +121,24 @@ function text(str, x, y, color) {
   }
 }
 
+// Shown before today's time and scroll distance.
+const CLOCK = [".###.", "#.#.#", "#.###", "#...#", ".###."];
+const DOWN = ["..#..", "..#..", "#.#.#", ".###.", "..#.."];
+
+function icon(rows, x, y, color) {
+  rows.forEach((row, j) => [...row].forEach((c, i) => c === "#" && px(x + i, y + j, color)));
+}
+
+// "today:" in the bottom left, with a line for each number under it.
+function todayText() {
+  const top = H - 8 - today.length * 8;
+  text("today:", 6, top, UNDERWATER);
+  today.forEach(([picture, line], i) => {
+    icon(picture, 6, top + 8 + i * 8, UNDERWATER);
+    text(line, 14, top + 8 + i * 8, UNDERWATER);
+  });
+}
+
 function sparkle(x, y) {
   px(x, y, SPARK);
   px(x - 1, y, SPARK);
@@ -139,8 +159,8 @@ function water(frame) {
     px(x, top, SEA.line);
     if (wave < -0.92) px(x, top - 1, SEA.foam); // little caps on the crests
   }
-  // diagonal light streaks in the water, drifting with the frame
-  const streaks = [[4, 50], [17, 57], [29, 49], [41, 54], [55, 50], [66, 58], [79, 51], [91, 56], [10, 62], [48, 61], [86, 62]];
+  // diagonal light streaks in the water, drifting with the frame and staying clear of today's numbers
+  const streaks = [[13, 47], [38, 47], [55, 50], [66, 58], [79, 51], [91, 56], [52, 63], [84, 62], [73, 65]];
   for (const [sx, sy] of streaks) {
     const x0 = (sx + frame * 2) % W;
     for (let i = 0; i < 3; i++) px((x0 + i) % W, sy - i, SEA.streak);
@@ -228,7 +248,6 @@ function draw(frame, tick) {
   }
 
   text("sealscroll", 6, 6, INK);
-  today.forEach((line, i) => text(line, 6, 15 + i * 8, INK));
 
   // leaping seal + the droplets it leaves behind
   const sealY = frame ? 6 : 8;
@@ -249,9 +268,11 @@ function draw(frame, tick) {
   px(34, 42, SEA.foam);
   if (frame) px(14, 41, SEA.foam);
   else px(35, 41, SEA.foam);
+
+  todayText();
 }
 
-// The lines under the name: today's time, and how far you've scrolled if you turned that on.
+// Today's time, and how far you've scrolled if you turned that on, each with its icon.
 let today = [];
 async function loadToday() {
   const day = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in local time
@@ -259,9 +280,9 @@ async function loadToday() {
   const sites = Object.entries(saved).filter(([key]) => key.startsWith(day)).flatMap(([, data]) => Object.values(data));
   const sum = (stat) => sites.reduce((total, site) => total + site[stat], 0);
 
-  today = [`${formatTime(sum("time"))} today`];
+  today = [[CLOCK, formatTime(sum("time"))]];
   const origins = chrome.runtime.getManifest().optional_host_permissions;
-  if (await chrome.permissions.contains({ origins })) today.push(formatScroll(sum("scroll")));
+  if (await chrome.permissions.contains({ origins })) today.push([DOWN, formatScroll(sum("scroll"))]);
 }
 await loadToday();
 chrome.storage.onChanged.addListener(loadToday);
