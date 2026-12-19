@@ -33,10 +33,14 @@ export async function loadAccount(): Promise<Account | null> {
   }
 }
 
-// Goes to Google, which sends the browser back to the main page afterwards.
-export async function logIn() {
-  const res = await send("POST", "/api/auth/sign-in/social", { provider: "google", callbackURL: "/" });
-  location.href = (await res.json()).url;
+// Gives the API the token from Google's button. The API checks with Google's public keys that it's real,
+// then sets the login cookie. Returns whether that worked.
+export async function logIn(token: string): Promise<boolean> {
+  try {
+    return (await send("POST", "/api/auth/sign-in/social", { provider: "google", idToken: { token } })).ok;
+  } catch {
+    return false;
+  }
 }
 
 export async function logOut() {
