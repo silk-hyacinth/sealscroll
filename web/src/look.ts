@@ -11,12 +11,14 @@ export type Look = {
   drawing: string | null; // kept even while another animal is picked
 };
 
+const DEFAULT_THEME = "frozen sea"; // what people see before they pick one
+
 export function savedLook(): Look {
   const theme = localStorage.getItem("theme") ?? "";
   const animal = localStorage.getItem("animal") ?? "";
   const drawing = localStorage.getItem("drawing");
   return {
-    theme: theme in themes ? theme : "flat",
+    theme: theme in themes ? theme : DEFAULT_THEME,
     color: localStorage.getItem("color") ?? FLAT_COLORS[0],
     animal: animal in ANIMALS || (animal === "custom" && drawing) ? animal : "puffin",
     drawing,

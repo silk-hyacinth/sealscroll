@@ -13,6 +13,7 @@ export type Person = {
   status: Status;
   look: Look | null;
   days: Days | null; // null if you aren't allowed to see it
+  onlyTotal?: boolean; // whether every day is just one number
 };
 
 // Returns null if it couldn't be loaded.

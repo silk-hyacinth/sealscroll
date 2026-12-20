@@ -2,11 +2,15 @@
 import { askExtension } from "./extension.ts";
 import type { Look } from "./look.ts";
 
+// What other people see on your page. "shown" lists the categories whose sites they see by name.
+export type Sharing = { onlyTotal: boolean; shown: string[] };
+
 export type Account = {
   email: string;
   username: string | null; // null until they pick one
   look: Look | null; // null until they save one
   public: boolean; // whether anyone can see their page, or only friends
+  sharing: Sharing;
 };
 
 function send(method: string, path: string, body: object) {
@@ -31,6 +35,7 @@ export async function loadAccount(): Promise<Account | null> {
         ? { theme: profile.theme, color: profile.color, animal: profile.animal ?? "puffin", drawing: profile.drawing }
         : null,
       public: profile?.public ?? false,
+      sharing: { onlyTotal: profile?.onlyTotal ?? false, shown: profile?.shown ?? ["social media", "games"] },
     };
   } catch {
     return null;
@@ -68,9 +73,18 @@ export function saveAccountLook(look: Look) {
 }
 
 // Makes your page public, or private again. Returns whether that worked.
-export async function savePublic(isPublic: boolean): Promise<boolean> {
+export function savePublic(isPublic: boolean) {
+  return worked(send("PUT", "/api/profile/public", { public: isPublic }));
+}
+
+// Saves what other people see on your page. Returns whether that worked.
+export function saveSharing(sharing: Sharing) {
+  return worked(send("PUT", "/api/profile/sharing", sharing));
+}
+
+async function worked(request: Promise<Response>): Promise<boolean> {
   try {
-    return (await send("PUT", "/api/profile/public", { public: isPublic })).ok;
+    return (await request).ok;
   } catch {
     return false;
   }
@@ -94,10 +108,4 @@ export async function deleteAccount(): Promise<boolean> {
   return deleted;
 }
 
-async function remove(path: string) {
-  try {
-    return (await fetch(path, { method: "DELETE" })).ok;
-  } catch {
-    return false;
-  }
-}
+const remove = (path: string) => worked(fetch(path, { method: "DELETE" }));

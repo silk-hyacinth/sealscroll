@@ -21,15 +21,17 @@ export function Privacy() {
       </p>
       <p>
         Only individual users can see their own data, unless they add friends or decide to make their profile public.
-        Other people can only see the names of social media and game websites. All other websites are only seen as total
-        time spent on "productivity" and "other".
+        Other people can only see the names of websites in the categories that a user chooses to show, which are social
+        media and games by default (can be changed in <a href="/settings#account">settings</a>). All other websites are
+        only seen as total time, such as time spent on "productivity" and "other".
       </p>
       <p>
-        All data can be deleted on request; go to the delete buttons
+        Account data is stored on sealscroll databases. All data can be deleted on request; go to the delete buttons
         at <a href="/settings#account">sealscroll.com/settings</a>. "Delete account" deletes all data associated with a
         user's account including Google information and scrolling data. "Delete local history" deletes local data from
         the extension. "Delete account history" will delete all stored scrolling history on our servers. Server backups
-        are deleted within about a month.
+        are deleted within about a month. In cases of abuse we reserve the right to ban accounts (in which case that
+        account's data will be deleted).
       </p>
       <p>
         sealscroll's use of data follows the Chrome Web Store User Data Policy, including the Limited Use requirements.

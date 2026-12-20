@@ -1,7 +1,8 @@
 // The account section of settings.
 import { useState } from "react";
-import { deleteAccount, deleteAccountHistory, deleteLocalHistory, savePublic, type Account } from "./account.ts";
+import { deleteAccount, deleteAccountHistory, deleteLocalHistory, savePublic, saveSharing, type Account } from "./account.ts";
 import { ConfirmButton } from "./ConfirmButton.tsx";
+import { Sharing } from "./Sharing.tsx";
 
 type Props = { account: Account | null; setAccount: (account: Account) => void };
 
@@ -16,7 +17,7 @@ export function AccountSettings({ account, setAccount }: Props) {
             <dt>email</dt>
             <dd>{hideEmail(account.email)}</dd>
           </dl>
-          <PublicPage account={account} setAccount={setAccount} />
+          <ProfileSettings account={account} setAccount={setAccount} />
         </>
       ) : (
         <p>log in to see your account</p>
@@ -47,28 +48,34 @@ export function AccountSettings({ account, setAccount }: Props) {
   );
 }
 
-// The checkbox for who can see sealscroll.com/username.
-function PublicPage({ account, setAccount }: { account: Account; setAccount: (account: Account) => void }) {
+// Who can see sealscroll.com/username, and what's on it.
+function ProfileSettings({ account, setAccount }: { account: Account; setAccount: (account: Account) => void }) {
   const [failed, setFailed] = useState(false);
 
-  async function change(isPublic: boolean) {
-    const saved = await savePublic(isPublic);
+  // Shows the change right away, and puts it back if it couldn't be saved.
+  async function change(part: Partial<Account>, saving: Promise<boolean>) {
+    setAccount({ ...account, ...part });
+    const saved = await saving;
     setFailed(!saved);
-    if (saved) setAccount({ ...account, public: isPublic });
+    if (!saved) setAccount(account);
   }
 
   return (
-    <div className="sees public">
-      <label>
-        <input type="checkbox" checked={account.public} onChange={(e) => change(e.target.checked)} />
-        make my page public
-      </label>
-      <small>
-        lets anyone open <a href={`/${account.username}`}>{location.host}/{account.username}</a>, not just your friends.
-        either way, people only see social media and games by name, and one total each for productivity and other.
-      </small>
-      {failed && <p role="alert">that didn't work, try again in a bit</p>}
-    </div>
+    <>
+      <Sharing account={account} onChange={(sharing) => change({ sharing }, saveSharing(sharing))} />
+      <div className="sees">
+        <label>
+          <input
+            type="checkbox"
+            checked={account.public}
+            onChange={(e) => change({ public: e.target.checked }, savePublic(e.target.checked))}
+          />
+          make my page public
+        </label>
+        <small>lets anyone see what your friends see, even without an account</small>
+        {failed && <p role="alert">that didn't work, try again in a bit</p>}
+      </div>
+    </>
   );
 }
 

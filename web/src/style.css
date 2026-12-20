@@ -140,7 +140,7 @@ footer { position: absolute; right: 24px; bottom: 8px; color: var(--on-water); }
 .sees h3:not(:first-child) { margin-top: 20px; }
 .sees label { display: block; margin-bottom: 4px; cursor: pointer; }
 .sees small, .confirm small { color: var(--faded); }
-.sees input[type="checkbox"] { margin: 0 6px 0 0; vertical-align: -2px; accent-color: var(--level3); }
+.sees input:is([type="checkbox"], [type="radio"]) { margin: 0 6px 0 0; vertical-align: -2px; accent-color: var(--level3); }
 .sees form { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
 .sees ul { list-style: none; margin: 0; padding: 0; }
 
@@ -161,7 +161,11 @@ footer { position: absolute; right: 24px; bottom: 8px; color: var(--on-water); }
 .saved-day td { padding: 1px 0; overflow-wrap: anywhere; }
 .saved-day td + td { width: 80px; text-align: right; }
 
-.public { margin-top: 16px; }
+.sharing { margin: 20px 0 16px; }
+.sharing p { margin-bottom: 8px; }
+.sharing fieldset { margin: 0 0 0 20px; padding: 0; border: 0; }
+.sharing fieldset:disabled { opacity: 0.5; }
+fieldset:enabled .untracked { opacity: 0.6; }
 
 .friends h2 { margin-bottom: 16px; font-size: 24px; }
 .friends h3 { margin: 24px 0 8px; font-size: 17px; }

@@ -28,6 +28,14 @@ export async function setUpTables() {
   // Whether anyone can see their page, or only their friends.
   await sql`alter table profile add column if not exists public boolean not null default false`;
 
+  // What other people see on their page: one grand total, or a total for each category. Sites are only
+  // listed by name in the "shown" categories.
+  await sql`
+    alter table profile
+      add column if not exists only_total boolean not null default false,
+      add column if not exists shown text[] not null default '{social media,games}'
+  `;
+
   // Admins can open anyone's page, to check on people misusing the site. Nothing on the website can change this,
   // only make-admin.sh on the server.
   await sql`alter table profile add column if not exists admin boolean not null default false`;

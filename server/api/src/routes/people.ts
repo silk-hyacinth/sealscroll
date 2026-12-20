@@ -10,7 +10,8 @@ export const people = new Hono();
 // Works without a login too, because anyone can open a public page.
 people.get("/:username", async (c) => {
   const [person] = await sql`
-    select user_id, username, theme, color, animal, drawing, public from profile
+    select user_id, username, theme, color, animal, drawing, public, only_total, shown
+    from profile
     where username = ${c.req.param("username").toLowerCase()}
   `;
   if (!person) return c.json({ error: "nobody has that username" }, 404);
@@ -23,8 +24,9 @@ people.get("/:username", async (c) => {
   if (!allowed) return c.json({ username, status, days: null });
 
   // Everyone who's allowed sees the same thing, including you on your own page.
-  const days = hideSites(await loadDays(person.user_id));
-  return c.json({ username, status, theme, color, animal, drawing, days });
+  const onlyTotal = person.only_total;
+  const days = hideSites(await loadDays(person.user_id), { onlyTotal, shown: person.shown });
+  return c.json({ username, status, theme, color, animal, drawing, onlyTotal, days });
 });
 
 async function isAdmin(userId: string) {

@@ -16,9 +16,10 @@ type Props = {
   look: AnimalLook;
   note?: ReactNode; // goes under the username
   children?: ReactNode; // goes under the heatmap
+  onlyTotal?: boolean; // leaves out the category and site menus, because there's nothing to pick from
 };
 
-export function Tracker({ days, username, look, note, children }: Props) {
+export function Tracker({ days, username, look, note, children, onlyTotal }: Props) {
   const today = dayKey(new Date());
   const [selected, setSelected] = useState(today);
   const [year, setYear] = useState(yearOf(today));
@@ -78,14 +79,18 @@ export function Tracker({ days, username, look, note, children }: Props) {
             <option value="scroll">distance scrolled</option>
             <option value="background">background listening</option>
           </select>
-          <select aria-label="which category" value={category} onChange={(e) => pickCategory(e.target.value)}>
-            <option value="">all categories</option>
-            {CATEGORIES.map(([name]) => <option key={name}>{name}</option>)}
-          </select>
-          <select aria-label="which site" value={shownSite} onChange={(e) => setSite(e.target.value)}>
-            <option value="">all sites</option>
-            {sites.map((s) => <option key={s}>{s}</option>)}
-          </select>
+          {!onlyTotal && (
+            <>
+              <select aria-label="which category" value={category} onChange={(e) => pickCategory(e.target.value)}>
+                <option value="">all categories</option>
+                {CATEGORIES.map(([name]) => <option key={name}>{name}</option>)}
+              </select>
+              <select aria-label="which site" value={shownSite} onChange={(e) => setSite(e.target.value)}>
+                <option value="">all sites</option>
+                {sites.map((s) => <option key={s}>{s}</option>)}
+              </select>
+            </>
+          )}
           <span className="legend">
             less {[0, 1, 2, 3, 4].map((n) => <i key={n} className={`cell level${n}`} />)} more
           </span>
