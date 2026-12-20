@@ -67,7 +67,7 @@ footer { position: absolute; right: 24px; bottom: 8px; color: #10262f; }
 .box { width: 220px; }
 .box p { margin: 0 0 10px; }
 .box p[role="alert"] { margin: 10px 0 0; }
-/* your animal, and the menu it opens */
+/* the account icon, and the menu it opens */
 .me { display: flex; align-items: center; gap: 8px; }
 #menu { width: auto; min-width: 110px; }
 #menu:popover-open { display: flex; flex-direction: column; align-items: start; gap: 8px; }
@@ -76,6 +76,8 @@ footer { position: absolute; right: 24px; bottom: 8px; color: #10262f; }
 
 /* plain pages: settings and picking a username */
 .page { width: min(100% - 48px, 640px); margin: 24px auto; }
+/* takes the space between the header and the seals and scrolls inside it, so the page itself never gets longer */
+.fills { flex: 1 1 0; min-height: 220px; box-sizing: border-box; padding: 0 12px 4px 4px; }
 
 /* the sections on the left, and the open one on the right, which scrolls if it's long */
 .settings {
@@ -123,6 +125,7 @@ footer { position: absolute; right: 24px; bottom: 8px; color: #10262f; }
 .deletes { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
 .confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 
+.privacy p:last-child { margin-bottom: 0; }
 .privacy h2 { font-size: 20px; }
 
 .settings dl { display: grid; grid-template-columns: 90px 1fr; gap: 8px; margin: 0; }
@@ -145,7 +148,7 @@ footer { position: absolute; right: 24px; bottom: 8px; color: #10262f; }
 .friends p[role="status"] { min-height: 1.5em; margin-top: 8px; }
 .friends ul { list-style: none; margin: 0; padding: 0; }
 .friends li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 30px; }
-.picture { width: 25px; display: flex; justify-content: center; }
+.picture { width: 28px; display: flex; justify-content: center; }
 .actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 
 .mystery { margin: auto 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }

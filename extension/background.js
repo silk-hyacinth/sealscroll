@@ -14,21 +14,27 @@ function thisHour() {
   return `${day}T${String(now.getHours()).padStart(2, "0")}`;
 }
 
-// Short-video feeds are saved as their own "site", apart from the rest of it.
-const FEEDS = [
+// Parts of a website that are saved as their own "site", apart from the rest of it.
+// If one belongs in a different category than its website, list it in categories.js too.
+const PARTS = [
   ["youtube.com", /^\/shorts(\/|$)/, "youtube.com/shorts"],
   ["instagram.com", /^\/reels?(\/|$)/, "instagram.com/reels"],
   ["facebook.com", /^\/reels?(\/|$)/, "facebook.com/reel"],
+  ["nytimes.com", /^\/(games|crosswords|puzzles)(\/|$)/, "nytimes.com/games"], // wordle, connections, the mini...
+  ["linkedin.com", /^\/games(\/|$)/, "linkedin.com/games"], // queens, tango...
+  ["merriam-webster.com", /^\/games(\/|$)/, "merriam-webster.com/games"], // quordle and octordle
+  ["theatlantic.com", /^\/games(\/|$)/, "theatlantic.com/games"], // bracket city
+  ["sports-reference.com", /^\/immaculate-grid(\/|$)/, "sports-reference.com/immaculate-grid"],
 ];
 
-// The name a page is saved under: its domain, or one of the feeds above. Never the full URL.
+// The name a page is saved under: its domain, or one of the parts above. Never the full URL.
 function siteOf(url) {
   try {
     const u = new URL(url);
     if (u.protocol !== "http:" && u.protocol !== "https:") return null;
     const domain = u.hostname.replace(/^(www|m|mobile)\./, "");
-    const feed = FEEDS.find(([d, path]) => d === domain && path.test(u.pathname));
-    return feed ? feed[2] : domain;
+    const part = PARTS.find(([d, path]) => d === domain && path.test(u.pathname));
+    return part ? part[2] : domain;
   } catch {
     return null;
   }

@@ -5,8 +5,8 @@ import "../../extension/categories.js";
 // The name of each category, with some examples to show in settings.
 export const CATEGORIES = [
   ["social media", "reddit, youtube, instagram..."],
+  ["games", "wordle, roblox, chess.com, steam..."],
   ["productivity", "google, email, school, wikipedia..."],
-  ["games", "roblox, chess.com, steam..."],
   ["other", "everything else"],
 ];
 

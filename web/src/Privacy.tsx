@@ -2,14 +2,14 @@
 
 export function Privacy() {
   return (
-    <main className="page privacy">
+    <main className="page fills scrolls privacy">
       <h2>privacy</h2>
       <p>
         sealscroll shows you how much time you spend doomscrolling on websites and how far you doomscroll.
       </p>
       <p>
         We save the name of sites (only the site names with no paths, e.g. sealscroll.com, except that YouTube Shorts,
-        Instagram Reels and Facebook Reels are counted as their own sites), duration spent on sites, duration of songs
+        Instagram Reels, Facebook Reels and game pages like NYT Games are counted as their own sites), duration spent on sites, duration of songs
         and other sound playing in background, and scroll distance on social media and Wikipedia. Full addresses, page
         contents, searches, and user typing are never saved. All features can be opted out of
         in <a href="/settings#extension">sealscroll.com/settings</a>.

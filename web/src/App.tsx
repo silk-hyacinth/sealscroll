@@ -4,7 +4,7 @@ import { loadAccount, logOut, saveAccountLook, type Account } from "./account.ts
 import { AccountMenu } from "./AccountMenu.tsx";
 import { loadAccountDays, loadLocalDays, type Days } from "./data.ts";
 import { Friends } from "./Friends.tsx";
-import { Gear } from "./Gear.tsx";
+import { Gear } from "./icons.tsx";
 import { Login } from "./Login.tsx";
 import { applyLook, rememberLook, savedLook, type Look } from "./look.ts";
 import { loadFriends, type Friend } from "./people.ts";
@@ -100,7 +100,7 @@ export function App() {
     if (!account) return <Login />;
     if (!account.username) return <button className="link" onClick={logOut}>log out</button>;
     const requests = friends?.filter((f) => f.status === "received").length ?? 0;
-    return <AccountMenu username={account.username} animal={account.look?.animal ?? look.animal} requests={requests} />;
+    return <AccountMenu username={account.username} requests={requests} />;
   }
 
   return (

@@ -30,7 +30,7 @@ export function Friends({ friends, reload }: Props) {
   const [received, sent, mine] = [having("received"), having("sent"), having("friends")];
 
   return (
-    <main className="page friends">
+    <main className="page fills scrolls friends">
       <h2>friends</h2>
       <form action={() => add(username.trim())}>
         <label htmlFor="friend">add a friend</label>
