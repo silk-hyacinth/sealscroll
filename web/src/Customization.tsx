@@ -1,5 +1,7 @@
 // The customization section of settings, for picking a theme and an animal.
+import { useState } from "react";
 import { Animal } from "./Animal.tsx";
+import { DrawAnimal } from "./DrawAnimal.tsx";
 import type { Look } from "./look.ts";
 import { ANIMALS } from "./sprites.ts";
 import { FLAT_COLORS } from "./themes/flat.ts";
@@ -8,6 +10,19 @@ import { themes } from "./themes/index.ts";
 type Props = { look: Look; previewLook: (look: Look) => void; saveLook: (look: Look) => void };
 
 export function Customization({ look, previewLook, saveLook }: Props) {
+  const [drawing, setDrawing] = useState(false); // whether the editor is open
+
+  function pickAnimal(animal: string) {
+    saveLook({ ...look, animal });
+    setDrawing(false);
+  }
+
+  // Someone who hasn't drawn anything keeps their old animal until they save.
+  function openEditor() {
+    if (look.drawing) saveLook({ ...look, animal: "custom" });
+    setDrawing(true);
+  }
+
   return (
     <>
       <h3>theme</h3>
@@ -28,12 +43,19 @@ export function Customization({ look, previewLook, saveLook }: Props) {
       <h3>profile animal</h3>
       <div className="animals">
         {Object.keys(ANIMALS).map((animal) => (
-          <button key={animal} aria-pressed={animal === look.animal} onClick={() => saveLook({ ...look, animal })}>
-            <Animal name={animal} scale={2} />
+          <button key={animal} aria-pressed={animal === look.animal} onClick={() => pickAnimal(animal)}>
+            <Animal look={{ animal, drawing: null }} scale={2} />
             {animal}
           </button>
         ))}
+        <button aria-pressed={look.animal === "custom"} onClick={openEditor}>
+          {look.drawing ? <Animal look={{ animal: "custom", drawing: look.drawing }} scale={2} /> : <b>?</b>}
+          custom
+        </button>
       </div>
+      {drawing && (
+        <DrawAnimal drawing={look.drawing} onSave={(drawing) => saveLook({ ...look, animal: "custom", drawing })} />
+      )}
     </>
   );
 }

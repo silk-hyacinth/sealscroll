@@ -13,6 +13,11 @@ export const COLORS: Record<string, string> = {
   y: "#f7c65b", // the puffin's beak goes y, o, r from its face to the tip
   o: "#f08a3c",
   r: "#d9482b",
+  // these are only used in people's own drawings
+  t: "#8a5a3c",
+  e: "#5fa463",
+  b: "#4f8fd0",
+  v: "#9b7bc8",
 };
 
 // Leaping seal, facing right, front flipper reaching down to hold its phone.
@@ -149,8 +154,19 @@ export const PENGUIN_B = [
   "......kkkk.....kkkkkkkkk....",
 ];
 
+// A custom animal is saved as one long string: frame 1 and then frame 2, one letter per square, row by row.
+// The API only takes this size, so changing it means changing routes/profile.ts too.
+export const DRAWING_WIDTH = 28;
+export const DRAWING_HEIGHT = 18;
+
+// Cuts that string into rows for PixelArt, with a list of rows for each frame.
+export function drawingFrames(drawing: string): string[][] {
+  const rows = drawing.match(new RegExp(`.{${DRAWING_WIDTH}}`, "g")) ?? [];
+  return [rows.slice(0, DRAWING_HEIGHT), rows.slice(DRAWING_HEIGHT)];
+}
+
 // The animals people can put beside their username, each with its two frames. To add one, draw it above.
-export const ANIMALS: Record<string, [string[], string[]]> = {
+export const ANIMALS: Record<string, string[][]> = {
   puffin: [PUFFIN_A, PUFFIN_B],
   penguin: [PENGUIN_A, PENGUIN_B],
 };

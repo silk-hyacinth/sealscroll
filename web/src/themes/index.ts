@@ -29,3 +29,6 @@ export const themes: Record<string, Theme> = {
   sunset,
   "winter cliffs": winterCliffs,
 };
+
+// Uses flat if there's no theme with that name, such as one that was removed.
+export const findTheme = (name: string) => (Object.hasOwn(themes, name) ? themes[name] : themes.flat);

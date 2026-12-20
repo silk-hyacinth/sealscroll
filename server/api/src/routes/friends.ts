@@ -23,11 +23,11 @@ async function findUser(username: string): Promise<string | undefined> {
   return row?.user_id;
 }
 
-// Everyone you're connected to, like [{ username, animal, status }].
+// Everyone you're connected to, like [{ username, animal, drawing, status }].
 friends.get("/", async (c) => {
   const me = c.get("userId");
   const rows = await sql`
-    select username, animal,
+    select username, animal, drawing,
            case when accepted then 'friends' when from_user = ${me} then 'sent' else 'received' end as status
     from friendship
     join profile on user_id = case when from_user = ${me} then to_user else from_user end

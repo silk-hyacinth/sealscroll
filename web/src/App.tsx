@@ -13,7 +13,7 @@ import { PickUsername } from "./PickUsername.tsx";
 import { Privacy } from "./Privacy.tsx";
 import { Scene } from "./Scene.tsx";
 import { Settings } from "./Settings.tsx";
-import { themes } from "./themes/index.ts";
+import { findTheme } from "./themes/index.ts";
 import { Tracker } from "./Tracker.tsx";
 import { UploadWarning } from "./UploadWarning.tsx";
 import { Welcome } from "./Welcome.tsx";
@@ -87,7 +87,7 @@ export function App() {
       <Tracker
         days={days}
         username={account?.username}
-        animal={look.animal}
+        look={look}
         note={!account && <p>log in to save data and add friends!</p>}
       >
         {account && <UploadWarning />}
@@ -105,7 +105,7 @@ export function App() {
 
   return (
     <>
-      <Scene theme={themes[look.theme] ?? themes.flat} />
+      <Scene theme={findTheme(look.theme)} />
       <header className="top">
         <div>
           <h1><a href="/">sealscroll</a></h1>

@@ -1,11 +1,12 @@
 // Asks the API about other people: their pages, your friends and friend requests.
+import type { AnimalLook } from "./Animal.tsx";
 import type { Days } from "./data.ts";
 import type { Look } from "./look.ts";
 
 // "sent" means you asked them, and "received" means they asked you.
 export type Status = "you" | "friends" | "sent" | "received" | "none";
 
-export type Friend = { username: string; animal: string | null; status: Status };
+export type Friend = AnimalLook & { username: string; status: Status };
 
 export type Person = {
   username: string;
@@ -30,8 +31,8 @@ export async function loadPerson(username: string): Promise<Person | "nobody" | 
     const res = await fetch(`/api/people/${encodeURIComponent(username)}`);
     if (res.status === 404) return "nobody";
     if (!res.ok) return null;
-    const { theme, color, animal, ...person } = await res.json();
-    return { ...person, look: theme ? { theme, color, animal } : null };
+    const { theme, color, animal, drawing, ...person } = await res.json();
+    return { ...person, look: theme ? { theme, color, animal, drawing } : null };
   } catch {
     return null;
   }

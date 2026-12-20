@@ -22,12 +22,15 @@ const Public = z.object({ public: z.boolean() });
 const Look = z.object({
   theme: z.string().regex(/^[a-z ]{1,30}$/),
   color: z.string().regex(/^#[0-9a-f]{6}$/),
-  animal: z.string().regex(/^[a-z ]{1,30}$/),
+  animal: z.string().regex(/^[a-z ]{1,30}$/), // "custom" means their drawing
+  drawing: z.string().regex(/^[a-z.]{1008}$/).nullish(), // two frames of 28 x 18 squares, see tables.ts
 });
 
-// Sends back { username, theme, color, animal, public }, or null if they haven't picked a username yet.
+// Sends back { username, theme, color, animal, drawing, public }, or null if they haven't picked a username yet.
 profile.get("/", async (c) => {
-  const [row] = await sql`select username, theme, color, animal, public from profile where user_id = ${c.get("userId")}`;
+  const [row] = await sql`
+    select username, theme, color, animal, drawing, public from profile where user_id = ${c.get("userId")}
+  `;
   return c.json(row ?? null);
 });
 
@@ -64,13 +67,15 @@ profile.put("/public", async (c) => {
 });
 
 // Saves how their page looks. They need a username first, because that's what creates the profile.
+// Without a new drawing, the old one is kept, so they can switch animals and come back to it.
 profile.put("/look", async (c) => {
   const body = Look.safeParse(await c.req.json().catch(() => null));
   if (!body.success) return c.json({ error: "that isn't a valid look" }, 400);
 
-  const { theme, color, animal } = body.data;
+  const { theme, color, animal, drawing = null } = body.data;
   const saved = await sql`
-    update profile set theme = ${theme}, color = ${color}, animal = ${animal}
+    update profile set theme = ${theme}, color = ${color}, animal = ${animal},
+                       drawing = coalesce(${drawing}, drawing)
     where user_id = ${c.get("userId")}
   `;
   if (!saved.count) return c.json({ error: "pick a username first" }, 409);

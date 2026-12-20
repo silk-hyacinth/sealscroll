@@ -1,7 +1,7 @@
 // Someone's stats, heatmap and day list, for the main page and for other people's pages.
 // It remembers which day, year, stat, category and site are picked, and passes them to the pieces.
 import { useState, type ReactNode } from "react";
-import { Animal } from "./Animal.tsx";
+import { Animal, type AnimalLook } from "./Animal.tsx";
 import { CATEGORIES, categoryOf } from "./categories.ts";
 import { dayKey, type Days, type Stat } from "./data.ts";
 import { DayPanel } from "./DayPanel.tsx";
@@ -13,12 +13,12 @@ const yearOf = (day: string) => Number(day.slice(0, 4));
 type Props = {
   days: Days;
   username?: string | null;
-  animal: string;
+  look: AnimalLook;
   note?: ReactNode; // goes under the username
   children?: ReactNode; // goes under the heatmap
 };
 
-export function Tracker({ days, username, animal, note, children }: Props) {
+export function Tracker({ days, username, look, note, children }: Props) {
   const today = dayKey(new Date());
   const [selected, setSelected] = useState(today);
   const [year, setYear] = useState(yearOf(today));
@@ -59,7 +59,7 @@ export function Tracker({ days, username, animal, note, children }: Props) {
   return (
     <main className="tracker">
       <header className="who">
-        <h2>{username ?? "anonymous seal"} <Animal name={animal} /></h2>
+        <h2>{username ?? "anonymous seal"} <Animal look={look} /></h2>
         {note}
       </header>
       <Stats days={days} picked={picked} label={shown === "other" ? "other sites" : shown} />

@@ -22,6 +22,9 @@ export async function setUpTables() {
       add column if not exists animal text
   `;
 
+  // Their own animal, if they drew one. It's two frames of 28 x 18 squares, with one letter per square.
+  await sql`alter table profile add column if not exists drawing text`;
+
   // Whether anyone can see their page, or only their friends.
   await sql`alter table profile add column if not exists public boolean not null default false`;
 

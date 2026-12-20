@@ -21,8 +21,8 @@ export function Privacy() {
       </p>
       <p>
         Only individual users can see their own data, unless they add friends or decide to make their profile public.
-        Friends can see the names of social media, productivity, and game websites. All other websites are only seen as
-        time spent scrolling "other". On public profiles, productivity websites are only seen as a total too.
+        Other people can only see the names of social media and game websites. All other websites are only seen as total
+        time spent on "productivity" and "other".
       </p>
       <p>
         All data can be deleted on request; go to the delete buttons

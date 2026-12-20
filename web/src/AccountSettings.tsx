@@ -65,7 +65,7 @@ function PublicPage({ account, setAccount }: { account: Account; setAccount: (ac
       </label>
       <small>
         lets anyone open <a href={`/${account.username}`}>{location.host}/{account.username}</a>, not just your friends.
-        they'll see social media and games by name, and one total each for productivity and other.
+        either way, people only see social media and games by name, and one total each for productivity and other.
       </small>
       {failed && <p role="alert">that didn't work, try again in a bit</p>}
     </div>

@@ -48,13 +48,21 @@ export function PersonPage({ username, loggedIn, showLook, onFriendsChanged }: P
       </main>
     );
   }
-  return <Tracker days={person.days} username={person.username} animal={person.look?.animal ?? "puffin"} note={button} />;
+  const look = person.look ?? { animal: null, drawing: null };
+  return <Tracker days={person.days} username={person.username} look={look} note={button} />;
 }
 
 // What's between you and them, or a button to add them.
 function FriendButton({ status, loggedIn, onAdd }: { status: Status; loggedIn: boolean; onAdd: () => void }) {
   if (!loggedIn) return <p><button className="link" popoverTarget="login">log in</button> to add them as a friend</p>;
-  if (status === "you") return <p>this is what your friends see. <a href="/settings#account">change who can see it</a></p>;
+  if (status === "you") {
+    return (
+      <p>
+        this is your public profile. see your <a href="/">full stats</a> or{" "}
+        <a href="/settings#account">change who can see it</a>
+      </p>
+    );
+  }
   if (status === "friends") return <p>you're friends!</p>;
   if (status === "sent") return <p>friend request sent</p>;
   return (

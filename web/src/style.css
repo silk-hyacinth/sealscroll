@@ -81,6 +81,7 @@ footer { position: absolute; right: 24px; bottom: 8px; color: #10262f; }
 
 /* the sections on the left, and the open one on the right, which scrolls if it's long */
 .settings {
+  width: min(100% - 48px, 760px);
   flex: 1 1 0;
   min-height: 220px;
   display: grid;
@@ -114,6 +115,27 @@ footer { position: absolute; right: 24px; bottom: 8px; color: #10262f; }
 .animals button { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 76px; padding: 8px; border: 2px solid transparent; }
 .animals button:hover { border-color: var(--level0); }
 .animals button[aria-pressed="true"] { border-color: var(--ink); background: var(--level0); font-weight: bold; }
+
+.animals b { font-size: 24px; line-height: 36px; }
+
+/* the editor for drawing your own animal */
+.draw { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+.frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.frames figure { margin: 0; }
+.canvas { position: relative; border: 2px solid var(--ink); background: var(--paper); cursor: crosshair; touch-action: none; }
+.canvas svg { display: block; width: 100%; height: auto; }
+.canvas::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.25;
+  background:
+    linear-gradient(to right, var(--faded) 1px, transparent 1px) 0 0 / calc(100% / 28) 100%,
+    linear-gradient(to bottom, var(--faded) 1px, transparent 1px) 0 0 / 100% calc(100% / 18);
+}
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.tools .link { margin: 0; padding: 0; }
+.tools :disabled { opacity: 0.5; }
 
 .sees h3:not(:first-child) { margin-top: 20px; }
 .sees label { display: block; margin-bottom: 4px; cursor: pointer; }

@@ -1,11 +1,14 @@
-// The animal moving beside a username, such as a puffin.
+// The animal moving beside a username, which is one from sprites.ts or the person's own drawing.
 import { useEffect, useState } from "react";
 import { PixelArt } from "./PixelArt.tsx";
-import { ANIMALS, COLORS } from "./sprites.ts";
+import { ANIMALS, COLORS, drawingFrames } from "./sprites.ts";
 
-const colors = { ...COLORS, k: "var(--feathers)" };
+// "custom" means their drawing.
+export type AnimalLook = { animal: string | null; drawing: string | null };
 
-export function Animal({ name, scale = 3 }: { name: string; scale?: number }) {
+export const animalColors: Record<string, string> = { ...COLORS, k: "var(--feathers)" };
+
+export function Animal({ look, scale = 3 }: { look: AnimalLook; scale?: number }) {
   const [frame, setFrame] = useState(0);
 
   useEffect(() => {
@@ -13,5 +16,8 @@ export function Animal({ name, scale = 3 }: { name: string; scale?: number }) {
     return () => clearInterval(timer);
   }, []);
 
-  return <PixelArt rows={(ANIMALS[name] ?? ANIMALS.puffin)[frame]} colors={colors} scale={scale} />;
+  const name = look.animal ?? "";
+  let frames = Object.hasOwn(ANIMALS, name) ? ANIMALS[name] : ANIMALS.puffin;
+  if (name === "custom" && look.drawing) frames = drawingFrames(look.drawing);
+  return <PixelArt rows={frames[frame]} colors={animalColors} scale={scale} />;
 }

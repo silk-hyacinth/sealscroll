@@ -23,17 +23,16 @@ export async function loadDays(userId: string): Promise<Days> {
 }
 
 // The categories whose sites other people see by name. Every other category is added up into one total,
-// so a stranger sees "productivity" and never learns which sites were in it.
-export const SEEN_BY_FRIENDS = ["social media", "games", "productivity"];
-export const SEEN_BY_EVERYONE = ["social media", "games"];
+// so they see "productivity" and never learn which sites were in it.
+const SEEN_BY_NAME = ["social media", "games"];
 
-export function hideSites(days: Days, seen: string[]): Days {
+export function hideSites(days: Days): Days {
   const shared: Days = {};
   for (const [day, sites] of Object.entries(days)) {
     shared[day] = {};
     for (const [site, t] of Object.entries(sites)) {
       const category = categoryOf(site);
-      const sum = (shared[day][seen.includes(category) ? site : category] ??= { time: 0, scroll: 0, background: 0 });
+      const sum = (shared[day][SEEN_BY_NAME.includes(category) ? site : category] ??= { time: 0, scroll: 0, background: 0 });
       sum.time += t.time;
       sum.scroll += t.scroll;
       sum.background += t.background;

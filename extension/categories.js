@@ -3,6 +3,87 @@
 // and "edu" includes every school site. The longest name that fits wins.
 // Names with a "/" are the parts of a website listed in background.js, like the New York Times games.
 
+// Small daily games like Wordle. Most of them are from the list at dles.aukspot.com.
+const DAILY_GAMES = `
+  64ordle.au 7littlewords.com aceattorneydle.fr actorle.tv alphalockgame.net amountle.dev angle.wtf anidle.net
+  aniguessr.com animdle.com anthropeum.com antiwordle.com archiguesser.com avatardle.com azgames.io
+  babelle.terrylaire.fr badlydrawn.com balatrodle.com ballotblocks.com basketball-5.com batter-up.app bazaardb.gg
+  beatmeatboggle.com bibdle.com birdiegame.net blockle.au booksleuth.club bopmatch.com borderguesser.com
+  brainbashers.com breadle.us brickdle.com cabletwo.net cadgy.net calclegame.com cancelwise.com
+  cardle.boxbox.autos carguesser.com cartoonguesser.pythonanywhere.com cascadle.xyz categories.clevergoat.com
+  catfishing.net centroidgame.com centumth.com chainle.io chartle.cc chemdle.com chessguessr.com chiddle.net
+  chrono.quest cinenerdle.app circle9puzzle.com clasherdle.pixelcrux.com clickword.org clueraider.com
+  coffeefirst.games collagedle.com colordle.ryantanen.com colorfle.com colorguesser.com combinations.org conexo.ws
+  cosmeredle.net countryle.com couples.game craftconnections.net craftword.game cramdle.com crayondle.com
+  cropple.app crosshare.org crossherd.clevergoat.com crosstune.io crosswordclub.com crosswordle.org
+  crosswordle.vercel.app crowdle.gg cryptle.xyz cyphrgame.com daily-headlines.com daily.gametje.com dailyakari.com
+  dailyanalogy.com dailybaffle.com dailycrypticle.com dailydozentrivia.com dailyfactorfiction.com
+  dailyfastgames.com dailygogen.com dailyjingle.me dailyorbs.com dailyrinds.com dailysalami.com dailytens.com
+  dailywalkoff.com daydle.com daydoku.com decipher.wiki decipher.wtf dentotino.com dialed.gg dimensionflux.com
+  disordle.com doctordle.org dodeku.com dogdle.org doggle.app dominofit.isotropic.us dooplepuzzle.com
+  dothopper.com dowsle.com dungleon.com duolockgame.net echochess.com eightile.com electle.fun elemingle.com
+  enchantworldle.com energle.org equations-game.com estimania.app estimatle.com exodle.astrelion.com facedle.app
+  faceguesser.com faces.wtf faroutquiz.com faustdle.com fermi.gg fibble.xyz figure.game filmlink.io fivefold.ca
+  flagdle.org flagdoku.com flagsgame.net flashpoptiles.com flickle.app flipple.clevergoat.com flipsies.dev
+  forgeous.fun fortnitedle.net foximax.com framedle.com framedle.org freehand.fun fridgle.net frognoggin.com
+  fromthethink.com fun.chicagotribune.com fusele.netlify.app futbol11.com gamebunny.app games.usatoday.com
+  gaps.wtf gauntle.com geoconnections.net geodle.me geonections.com geoquest.gg georankle.io geozee.earth
+  gerrymandle.com giffle.com gisnep.com globehoppr.com globeiku.com globle-capitals.com glyph.today gnarlyq.com
+  gramjam.app griddable.co.uk griddlegame.io gridogram.com guessdash.com guessthe.house guesstheangle.wtf
+  guessthebook.app guessthechain.com guessthelogo.wtf guessthemovie.name guessthephrase.xyz haggle.gg halfsies.dev
+  harmonies.io harrypotterdle.com headline.fromthethink.com heardle.info hellowordl.net hexcodle.com
+  hidden-mirrors.com histordle.com hoopgrids.com hotsdle.zgame.studio howlongtobeat.com huedle.uk
+  huewords.snellman.net icalledgame.hoopgrids.com imsqueezy.com inkwellgames.com isaacle.net isaaconnect.com
+  jeopardiem.com jigsawexplorer.com jigsy.app jingle.rs jinxed.party jojodle.app jumblie.com karat.auronymous.com
+  kendisc.com kickoffleague.com kindahardgolf.com knotil.us krillion.dev krillion.game krillion.io krillion.org
+  landmarkdgame.com landmarkr.app langle.uk languagetree.app lessgames.com letroso.com letterboxdle.net
+  lettered.io letterinth.com letteripher.com letterrankd.com lex.games lexagon.com lexicle.com lingule.xyz
+  linxicon.com lirdle.com locatle.strct.net lockle.app logiquiz.com loopy.wtf lostintranslationdaily.com
+  luckle.org lyricle.app magicalferry.com magnitudle.com mahjong-handle.update.sh mapgame.net maplewordle.com
+  marathondle.com mathdle.app mathler.com matle.io mazele.io mazetangle.com mcdle.net meloguessr.com mentle.gg
+  mineswifter.com minigolfle.com mirrormirrorgame.com mlbpickle.com moneyline.fromthethink.com
+  monster-hunter-dle.akato.fr morsle.fun motionpath.app moviedle.xyz moviegrid.io moviepyramid.io moviereveal.io
+  moviesnake.io movietimeliner.com movietomovie.com mowkoban.com muhashi.com murdle.com musicle.app
+  musictimeliner.com musicvidle.com neighborle.com neograms.app nerdcube.games nibble.games nodes-game.com
+  nonodaily.com nookle.net numbercrunch.fun numberisland.com numbersalad.com numble.wtf numbobulate.com odle.app
+  omiword.com oneuppuzzle.com ordeno.ws originle.io owdle.guessing.day packle.top padlockgame.net pairdown.com
+  palwordle.net panigma.fr parlorbox.com passportle.lordos.tech pastpuzzle.de patchdle.com pell.achromath.com
+  perceptle.com perfectpitchpuzzle.com pernight.app petalgrams.com petguessr.com phrasle.com picsey.io
+  pikadoku.dentotino.com pivotthegame.com pixletters.com planespottle.net platedle.day plausiblegame.com
+  play-birdle.com play-wordfall.com play.songswipe.fun play.timeswipe.fun play.treasureguessr.com playcineline.com
+  playdecodex.com playdisorderly.com playfactual.com playfliplist.com playfreestyle.co playkrillion.com
+  playlinkr.net playorbits.com playpicklechess.com playpivots.com playpocketpuzzles.com playqueensweep.com
+  playscramble.vercel.app playsillylittlegames.com playspindle.com playtimelines.com playwordlink.com
+  playwordsmyth.com playworpel.com playzaggle.com plotwords.com poemdle.org pokecryptic.com pokedle.com
+  pokedoku.com pokegrid.net pokerating.com poklegame.com polygonle.com ponderclub.co poopguessr.com poople.io
+  powerscadle.com princechazz.com puckdoku.com pufferdle.com putt.day puttsies.dev puzzletrail.games puzzlist.com
+  puzzmallow.com pyralinks.com pzlgames.com quintalist.com quintessential.fun quiple.xyz quizl.io quizmoji.com
+  quolture.com quotadle.com quotesed.com r6dle.net rackdle.fun radiordle.org rankle.app realbirdfakebird.com
+  realflagfakeflag.com regexle.com regexle.ithea.de reheardle.com relatle.io retrotrivia.games reversle.net
+  rewordio.com rhymetime.co riddl.ing ripplegame.app rngdle.com rogule.com rotaboxes.com royaledle.com runedle.com
+  satle.ca satpixel.com scrandle.com scrokkle.io seadle.muhashi.com searchle.net seedle.io semantle.pimanrul.es
+  setfury.com shikakuofthe.day showdle.com shrinkle.org silksongdle.com smixed.com sortdle.com soundofsliver.com
+  spaceword.org spectrle.games spell-bee.com spelliegame.com spellsbee.com spiredle.com spiredle.net
+  spongedle.onrender.com spot-differences.com squares.org squareword.org squigdle.com squishybilliards.com
+  stackdle.dev stacked.clevergoat.com stackle.fun stardewdle.com statpadgame.com statt-land-song.ch steamdle.com
+  steppedupdle.com stepwords.xyz storylines.redividers.app streetfighterdle.net sudoker.io summit-puzzle.me
+  summitgame.io summle.net sumplete.com symble.app synthia.space synthmaze.heliante.io takes.clevergoat.com
+  talldle.com tally-game.com techyonic.co terradle.com terrariadle.com tf2dle.com tftdle.gg the-daily-spell.com
+  thechnlnk.com thecluetube.com thedailyburgle.app thehexhunt.com theletterloop.com thewikigamedaily.com
+  thingdle.app thinkygames.com thirdle.org threemagicwords.app throughword.app tictacword.com tiledwords.com
+  tileknight.com tilt.day tiltanic.com timdle.com timecube.in timeline.fromthethink.com timingle.danielbrandao.dev
+  toddle-puzzle.web.app topfivetrivia.com towerofquestions.com tracellgame.com traindle.io travelguessr.com
+  tripletgame.com truncate.town tumblecricket.net tuneguessr.net tv.heardledecades.xyz typecircuit.com umadle.net
+  umpscount.com uncrossy.com unlabeled.dev valodle.eu verticle.netlify.app vexle.org vgbandle.app videopuzzle.org
+  viewdle.org vocalstim.app vole.wtf vtuble.moe w2ym.org wallstreetle.com wantedle.com wardlegame.com
+  weakdoku.dentotino.com weatherdarts.com weavergame.org weighsies.dev wfhgames.com whereabouts.earth whichyr.com
+  whodle.dixonary.co.uk wikirng.com wikitrivia.tomjwatson.com worchle.com word-loop.com word.golf word500.com
+  wordall.xyz wordamid.com wordbox.game wordcrux.com wordga.com wordgrid.clevergoat.com wordgy.com wordistance.com
+  wordladder.com wordnerd.co wordsalad.online wordsfordays.com wordwaffle.org wordwavr.app wormle.com wowdle.app
+  wrdlink.io wrestleplay.com wrodeo.com yeartobeat.com yellowyellow.xyz ygodle.net zakuchess.com zebrapuzzles.com
+  zeldadle.net zeldle.xyz zonday.app zoomout.videoludid.com zoomzoo.org
+`;
+
 const CATEGORIES = {
   "social media": `
     facebook.com instagram.com threads.com threads.net x.com twitter.com tiktok.com youtube.com youtu.be
@@ -35,7 +116,7 @@ const CATEGORIES = {
     hackerrank.com kaggle.com replit.com codepen.io w3schools.com developer.mozilla.org npmjs.com pypi.org
     vercel.com netlify.com digitalocean.com cloudflare.com aws.amazon.com squarespace.com localhost
   `,
-  games: `
+  games: `${DAILY_GAMES}
     steampowered.com steamcommunity.com epicgames.com gog.com itch.io battle.net blizzard.com ea.com ubisoft.com
     xbox.com playstation.com nintendo.com now.gg geforcenow.com humblebundle.com
     roblox.com minecraft.net hypixel.net curseforge.com modrinth.com nexusmods.com

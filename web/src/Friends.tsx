@@ -99,7 +99,7 @@ export function Friends({ friends, reload }: Props) {
 function Row({ friend, children }: { friend: Friend; children: ReactNode }) {
   return (
     <li>
-      <span className="picture"><Animal name={friend.animal ?? "puffin"} scale={1} /></span>
+      <span className="picture"><Animal look={friend} scale={1} /></span>
       <a href={`/${friend.username}`}>{friend.username}</a>
       <span className="actions">{children}</span>
     </li>

@@ -27,7 +27,9 @@ export async function loadAccount(): Promise<Account | null> {
     return {
       email: session.user.email,
       username: profile?.username ?? null,
-      look: profile?.theme ? { theme: profile.theme, color: profile.color, animal: profile.animal ?? "puffin" } : null,
+      look: profile?.theme
+        ? { theme: profile.theme, color: profile.color, animal: profile.animal ?? "puffin", drawing: profile.drawing }
+        : null,
       public: profile?.public ?? false,
     };
   } catch {

@@ -2,21 +2,24 @@
 import { askExtension } from "./extension.ts";
 import { ANIMALS } from "./sprites.ts";
 import { FLAT_COLORS } from "./themes/flat.ts";
-import { themes } from "./themes/index.ts";
+import { findTheme, themes } from "./themes/index.ts";
 
 export type Look = {
   theme: string;
   color: string; // only used by the flat theme
-  animal: string;
+  animal: string; // a name from sprites.ts, or "custom" for their own drawing
+  drawing: string | null; // kept even while another animal is picked
 };
 
 export function savedLook(): Look {
   const theme = localStorage.getItem("theme") ?? "";
   const animal = localStorage.getItem("animal") ?? "";
+  const drawing = localStorage.getItem("drawing");
   return {
     theme: theme in themes ? theme : "flat",
     color: localStorage.getItem("color") ?? FLAT_COLORS[0],
-    animal: animal in ANIMALS ? animal : "puffin",
+    animal: animal in ANIMALS || (animal === "custom" && drawing) ? animal : "puffin",
+    drawing,
   };
 }
 
@@ -24,6 +27,8 @@ export function rememberLook(look: Look) {
   localStorage.setItem("theme", look.theme);
   localStorage.setItem("color", look.color);
   localStorage.setItem("animal", look.animal);
+  if (look.drawing) localStorage.setItem("drawing", look.drawing);
+  else localStorage.removeItem("drawing");
   askExtension({ type: "setTheme", theme: look.theme, color: look.color, ink: variables(look)["--ink"] ?? "#3d4250" });
 }
 
@@ -34,4 +39,4 @@ export function applyLook(look: Look) {
   for (const [name, value] of Object.entries(variables(look))) root.style.setProperty(name, value);
 }
 
-const variables = (look: Look) => (themes[look.theme] ?? themes.flat).colors(look.color);
+const variables = (look: Look) => findTheme(look.theme).colors(look.color);
