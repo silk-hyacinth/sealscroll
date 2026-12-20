@@ -1,5 +1,11 @@
-// Draws a sky made of bands of color, for any theme that wants one.
+// Helpers for drawing themes: a sky made of bands of color, and numbers that look random.
 import type { Art } from "./index.ts";
+
+// A number from 0 to 1 that looks random but is always the same for the same x and y.
+export function noise(x: number, y = 0) {
+  const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+  return n - Math.floor(n);
+}
 
 // Each band has a color and where it starts, from 0 at the top of the page to 1 at the water.
 export function drawSky({ width, horizon, box }: Art, bands: [string, number][]) {

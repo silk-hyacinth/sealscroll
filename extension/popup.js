@@ -9,15 +9,20 @@ const H = 74;
 const ctx = document.getElementById("scene").getContext("2d");
 
 const WINTER = THEME === "winter cliffs";
+const STORM = THEME === "winter storm";
+const FROZEN = THEME === "frozen sea";
 
 // set by the theme
 const styles = getComputedStyle(document.documentElement);
 const PAPER = styles.getPropertyValue("--paper").trim();
 const INK = styles.getPropertyValue("--ink").trim();
 const UNDERWATER = getComputedStyle(document.querySelector("nav")).color; // the same as the links
-const SEA = WINTER
-  ? { line: "#4d8794", body: "#7fb0b8", deep: "#5b919c", streak: "#a9ced1", foam: "#ffffff" }
-  : { line: "#4fa6c8", body: "#86cfe3", deep: "#74c2da", streak: "#b3e4ef", foam: "#ffffff" };
+const SEAS = {
+  "winter cliffs": { line: "#4d8794", body: "#7fb0b8", deep: "#5b919c", streak: "#a9ced1", foam: "#ffffff" },
+  "winter storm": { line: "#9cc3cf", body: "#44697c", deep: "#34546a", streak: "#5f8798", foam: "#f2f8fa" },
+  "frozen sea": { line: "#5d9db5", body: "#79b4c9", deep: "#62a3bc", streak: "#a5d2e0", foam: "#ffffff" },
+};
+const SEA = SEAS[THEME] ?? { line: "#4fa6c8", body: "#86cfe3", deep: "#74c2da", streak: "#b3e4ef", foam: "#ffffff" };
 const SPARK = "#e9a94f";
 
 // Sprite colors, one letter each. "." is see-through.
@@ -147,17 +152,23 @@ function sparkle(x, y) {
   px(x, y + 1, SPARK);
 }
 
-function water(frame) {
-  const shift = frame * 4;
+// How far down the water's surface is at x. The storm has steep peaks, and everything else has small waves.
+function surface(x, tick) {
+  if (!STORM) return 42 + Math.round(Math.sin((x + (tick % 2) * 4) / 5) * 1.2);
+  return 45 - Math.round((1 - Math.abs(Math.sin(x / 17 - tick * 0.4))) ** 1.6 * 10);
+}
+
+function water(tick) {
+  const frame = tick % 2;
   for (let x = 0; x < W; x++) {
-    const wave = Math.sin((x + shift) / 5);
-    const top = 42 + Math.round(wave * 1.2);
+    const wave = Math.sin((x + frame * 4) / 5);
+    const top = surface(x, tick);
     ctx.fillStyle = SEA.body;
     ctx.fillRect(x, top, 1, H - top);
     ctx.fillStyle = SEA.deep;
     ctx.fillRect(x, 55, 1, H - 55);
     px(x, top, SEA.line);
-    if (wave < -0.92) px(x, top - 1, SEA.foam); // little caps on the crests
+    if (STORM ? top < 39 : wave < -0.92) px(x, top - 1, SEA.foam); // little caps on the crests
   }
   // diagonal light streaks in the water, drifting with the frame and staying clear of today's numbers
   const streaks = [[13, 47], [38, 47], [55, 50], [66, 58], [79, 51], [91, 56], [52, 63], [84, 62], [73, 65]];
@@ -185,6 +196,8 @@ function phone(x, y, tick) {
 // Skies are bands of color from the top down to the horizon, with dithered edges between them.
 const SUNSET = [[0, "#e7b6cf"], [12, "#f3bcc6"], [22, "#f8cbb9"], [31, "#fbd9b0"], [38, "#fde6bd"]];
 const DUSK = [[0, "#a7b1d6"], [10, "#b7b2d5"], [19, "#cdb9d3"], [27, "#e6c5c9"], [33, "#f6d6ae"], [38, "#fce4a4"]];
+const STORMY = [[0, "#232b3b"], [8, "#2c3749"], [16, "#374559"], [24, "#43536a"], [31, "#566a7e"], [37, "#7d929c"]];
+const ICY = [[0, "#b3d1e6"], [9, "#c1dbec"], [18, "#cfe4f1"], [26, "#dcecf5"], [33, "#e9f4f9"], [38, "#f6fbfc"]];
 const SUN = { x: 80, y: 42, r: 9, color: "#ff9f82", core: "#ffb98e", glint: "#ffe2b0" };
 
 function sky(bands) {
@@ -235,12 +248,46 @@ function snowOnSeal(x, y) {
   }
 }
 
+// Winter storm theme: sleet blowing sideways.
+function sleet(tick) {
+  for (let i = 0; i < 26; i++) {
+    const y = (i * 17 + tick * 13) % 46;
+    const x = (i * i * 13 + i * 29 + 200 - y) % W;
+    for (let j = 0; j < (i % 3 ? 3 : 1); j++) px(x - j, y + j, i % 3 ? "#7f94a5" : "#f4f8fb");
+  }
+}
+
+// Frozen sea theme: an iceberg behind the seals, and flat ice on the water.
+function iceberg() {
+  const heights = [3, 6, 9, 11, 12, 15, 18, 22, 25, 26, 25, 23, 20, 18, 17, 14, 13, 13, 12, 9, 8, 6, 3];
+  heights.forEach((tall, i) => {
+    for (let y = 0; y < tall; y++) {
+      const side = i + y * 0.3; // the faces slant, and get darker away from the sun
+      px(30 + i, 43 - tall + y, side < 9 ? "#e6f4fa" : side < 13 ? "#ffffff" : side < 18 ? "#a9d2e5" : "#79b4d0");
+    }
+  });
+}
+function iceSheets() {
+  for (const [x, y, long] of [[0, 44, 11], [39, 44, 18], [63, 45, 14], [84, 44, 16], [46, 49, 26], [80, 50, 20]]) {
+    ctx.fillStyle = SNOW;
+    ctx.fillRect(x, y, long, 2);
+    ctx.fillStyle = "#b9dcea";
+    ctx.fillRect(x + 1, y + 2, long - 2, 1);
+  }
+}
+
 function draw(frame, tick) {
   if (THEME === "sunset") {
     sky(SUNSET);
     sun();
   } else if (WINTER) {
     sky(DUSK);
+    snowfall(tick);
+  } else if (STORM) {
+    sky(STORMY);
+  } else if (FROZEN) {
+    sky(ICY);
+    iceberg();
     snowfall(tick);
   } else {
     ctx.fillStyle = PAPER;
@@ -250,24 +297,30 @@ function draw(frame, tick) {
   text("sealscroll", 6, 6, INK);
 
   // leaping seal + the droplets it leaves behind
-  const sealY = frame ? 6 : 8;
+  const sealY = STORM ? [12, 4, 0, 2, 9, 18][tick % 6] : frame ? 6 : 8; // the storm throws it around
   phone(90, sealY + 9, tick); // drawn first so the flipper wraps over it
   sprite(frame ? LEAP_B : LEAP_A, 60, sealY);
   if (WINTER) snowOnSeal(60, sealY);
   const drops = frame
     ? [[56, 27], [54, 32], [52, 37], [48, 39]]
     : [[57, 24], [55, 29], [53, 34], [51, 38], [49, 38]];
-  for (const [x, y] of drops) px(x, y, SEA.line);
-  sparkle(frame ? 96 : 55, frame ? 4 : 8);
+  if (!STORM) {
+    for (const [x, y] of drops) px(x, y, SEA.line);
+    sparkle(frame ? 96 : 55, frame ? 4 : 8);
+  }
 
   // swimming seal: head first, then the water covers its neck
-  sprite(frame ? HEAD_B : HEAD_A, 17, frame ? 33 : 32);
-  water(frame);
+  const bob = STORM ? surface(25, tick) - 42 : 0;
+  sprite(frame ? HEAD_B : HEAD_A, 17, (frame ? 33 : 32) + bob);
+  if (STORM) sprite(Array(5).fill(HEAD_A[11]), 17, 44 + bob); // more neck, for when a wave drops
+  water(tick);
+  if (STORM) sleet(tick);
+  if (FROZEN) iceSheets();
   if (THEME === "sunset") sunGlints(frame);
-  px(15, 42, SEA.foam);
-  px(34, 42, SEA.foam);
-  if (frame) px(14, 41, SEA.foam);
-  else px(35, 41, SEA.foam);
+  px(15, 42 + bob, SEA.foam);
+  px(34, 42 + bob, SEA.foam);
+  if (frame) px(14, 41 + bob, SEA.foam);
+  else px(35, 41 + bob, SEA.foam);
 
   todayText();
 }

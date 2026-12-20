@@ -1,7 +1,7 @@
 // Snowy cliffs beside cold water at dusk, with a seal resting at the bottom.
 import { LEAP_A, SIT_A, SIT_B } from "../sprites.ts";
 import type { Art, Theme } from "./index.ts";
-import { drawSky } from "./sky.ts";
+import { drawSky, noise } from "./sky.ts";
 
 export const winterCliffs: Theme = {
   colors: () => ({
@@ -31,12 +31,6 @@ export const winterCliffs: Theme = {
 const SNOW = "#f7f6fc";
 const SNOW_SHADE = "#cdd0ea";
 const GRANITE = ["#c3c2cc", "#a6a8b5", "#8a8d9d", "#6e7285", "#555a6e", "#3f4458"]; // from light to dark
-
-// A number from 0 to 1 that looks random but is always the same for the same x and y.
-function noise(x: number, y = 0) {
-  const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-  return n - Math.floor(n);
-}
 
 function skyAndClouds(art: Art) {
   const { width, horizon, box } = art;

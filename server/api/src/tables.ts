@@ -28,6 +28,10 @@ export async function setUpTables() {
   // Whether anyone can see their page, or only their friends.
   await sql`alter table profile add column if not exists public boolean not null default false`;
 
+  // Admins can open anyone's page, to check on people misusing the site. Nothing on the website can change this,
+  // only make-admin.sh on the server.
+  await sql`alter table profile add column if not exists admin boolean not null default false`;
+
   // One row per friendship, or per request that hasn't been accepted yet. It points at "profile" instead of
   // "user", because you need a username to have friends.
   await sql`

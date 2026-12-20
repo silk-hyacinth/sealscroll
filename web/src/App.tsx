@@ -88,7 +88,7 @@ export function App() {
         days={days}
         username={account?.username}
         look={look}
-        note={!account && <p>log in to save data and add friends!</p>}
+        note={account ? <FullStatsNote username={account.username!} /> : <p>log in to save data and add friends!</p>}
       >
         {account && <UploadWarning />}
       </Tracker>
@@ -116,5 +116,15 @@ export function App() {
       {page()}
       <footer><a href="/privacy">privacy</a></footer>
     </>
+  );
+}
+
+// Under your username on the main page, because only you see everything there.
+function FullStatsNote({ username }: { username: string }) {
+  return (
+    <p>
+      these are your full stats. view your <a href={`/${username}`}>sealscroll profile</a> that your friends see,
+      or <a href="/settings#account">change what stats friends can see</a>
+    </p>
   );
 }

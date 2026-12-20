@@ -19,10 +19,15 @@ people.get("/:username", async (c) => {
   const status = !me ? "none" : me === person.user_id ? "you" : await friendStatus(me, person.user_id);
 
   const { username, theme, color, animal, drawing } = person;
-  const allowed = person.public || status === "friends" || status === "you";
+  const allowed = person.public || status === "friends" || status === "you" || (me && (await isAdmin(me)));
   if (!allowed) return c.json({ username, status, days: null });
 
   // Everyone who's allowed sees the same thing, including you on your own page.
   const days = hideSites(await loadDays(person.user_id));
   return c.json({ username, status, theme, color, animal, drawing, days });
 });
+
+async function isAdmin(userId: string) {
+  const [row] = await sql`select admin from profile where user_id = ${userId}`;
+  return row?.admin === true;
+}

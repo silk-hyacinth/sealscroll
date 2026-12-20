@@ -1,13 +1,16 @@
 // The list of themes people can pick. To add one, write a file like sunset.ts and add it to "themes".
 import { flat } from "./flat.ts";
+import { frozenSea } from "./frozenSea.ts";
 import { sunset } from "./sunset.ts";
 import { winterCliffs } from "./winterCliffs.ts";
+import { winterStorm } from "./winterStorm.ts";
 
 // What a theme gets to draw with. Everything is measured in art pixels, which are 3 or 4 screen pixels wide.
 export type Art = {
   width: number;
   horizon: number; // the row where the water starts, counting down from the top of the page
   tick: number; // goes up by one twice a second
+  time: number; // seconds since the page opened, for smoother movement
   box: (x: number, y: number, w: number, h: number, color: string) => void;
   sprite: (rows: string[], x: number, y: number) => void;
 };
@@ -22,12 +25,18 @@ export type Theme = {
   inFront?: (art: Art) => void; // drawn on top of the water
   onSeal?: (art: Art, x: number, y: number) => void; // drawn on top of the flying seal, whose corner is at x, y
   hideSwimmer?: boolean; // leaves out the swimming seal
+  fps?: number; // how many times a second it's drawn, which is 2 if it's left out
+  waves?: (x: number, time: number) => number; // how far down the water's surface is at x, instead of small waves
+  // Moves the flying seal around instead of letting it hover. "turns" is how many quarter turns it's flipped.
+  seal?: (time: number) => { x: number; y: number; turns: number };
 };
 
 export const themes: Record<string, Theme> = {
   flat,
   sunset,
   "winter cliffs": winterCliffs,
+  "winter storm": winterStorm,
+  "frozen sea": frozenSea,
 };
 
 // Uses flat if there's no theme with that name, such as one that was removed.
