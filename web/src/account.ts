@@ -6,6 +6,7 @@ export type Account = {
   email: string;
   username: string | null; // null until they pick one
   look: Look | null; // null until they save one
+  public: boolean; // whether anyone can see their page, or only friends
 };
 
 function send(method: string, path: string, body: object) {
@@ -27,6 +28,7 @@ export async function loadAccount(): Promise<Account | null> {
       email: session.user.email,
       username: profile?.username ?? null,
       look: profile?.theme ? { theme: profile.theme, color: profile.color, animal: profile.animal ?? "puffin" } : null,
+      public: profile?.public ?? false,
     };
   } catch {
     return null;
@@ -61,6 +63,15 @@ export async function saveUsername(username: string): Promise<{ username?: strin
 // Saves the theme and animal to the account, so they follow you to other computers and other people can see them.
 export function saveAccountLook(look: Look) {
   return send("PUT", "/api/profile/look", look).catch(() => {}); // they're still saved in this browser
+}
+
+// Makes your page public, or private again. Returns whether that worked.
+export async function savePublic(isPublic: boolean): Promise<boolean> {
+  try {
+    return (await send("PUT", "/api/profile/public", { public: isPublic })).ok;
+  } catch {
+    return false;
+  }
 }
 
 // The three delete buttons in settings. Each returns whether it worked.

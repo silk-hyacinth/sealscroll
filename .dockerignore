@@ -1,4 +1,4 @@
-# things Docker shouldn't copy when it builds the website
+# things Docker shouldn't copy when it builds the website and the API
 .git
 **/node_modules
 **/dist

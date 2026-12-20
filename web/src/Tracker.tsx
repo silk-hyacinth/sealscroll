@@ -1,18 +1,24 @@
-// The main page. It remembers which day, year, stat, category and site are picked, and passes them to the pieces.
-import { useState } from "react";
+// Someone's stats, heatmap and day list, for the main page and for other people's pages.
+// It remembers which day, year, stat, category and site are picked, and passes them to the pieces.
+import { useState, type ReactNode } from "react";
 import { Animal } from "./Animal.tsx";
 import { CATEGORIES, categoryOf } from "./categories.ts";
 import { dayKey, type Days, type Stat } from "./data.ts";
 import { DayPanel } from "./DayPanel.tsx";
 import { Heatmap } from "./Heatmap.tsx";
 import { Stats } from "./Stats.tsx";
-import { UploadWarning } from "./UploadWarning.tsx";
 
 const yearOf = (day: string) => Number(day.slice(0, 4));
 
-type Props = { days: Days; username?: string | null; animal: string };
+type Props = {
+  days: Days;
+  username?: string | null;
+  animal: string;
+  note?: ReactNode; // goes under the username
+  children?: ReactNode; // goes under the heatmap
+};
 
-export function Tracker({ days, username, animal }: Props) {
+export function Tracker({ days, username, animal, note, children }: Props) {
   const today = dayKey(new Date());
   const [selected, setSelected] = useState(today);
   const [year, setYear] = useState(yearOf(today));
@@ -38,6 +44,8 @@ export function Tracker({ days, username, animal }: Props) {
     return !category || categoryOf(name) === category;
   }
 
+  const shown = shownSite || category;
+
   function pickCategory(name: string) {
     setCategory(name);
     setSite("");
@@ -52,9 +60,9 @@ export function Tracker({ days, username, animal }: Props) {
     <main className="tracker">
       <header className="who">
         <h2>{username ?? "anonymous seal"} <Animal name={animal} /></h2>
-        {!username && <p>log in to save data and add friends!</p>}
+        {note}
       </header>
-      <Stats days={days} picked={picked} label={shownSite || (category === "other" ? "other sites" : category)} />
+      <Stats days={days} picked={picked} label={shown === "other" ? "other sites" : shown} />
 
       <nav className="years">
         {years.map((y) => (
@@ -85,7 +93,7 @@ export function Tracker({ days, username, animal }: Props) {
       </section>
 
       <DayPanel key={selected} date={selected} day={days[selected]} onSelect={select} />
-      {username && <UploadWarning />}
+      {children}
     </main>
   );
 }

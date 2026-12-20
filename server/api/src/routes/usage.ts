@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { sql } from "../db.ts";
 import { requireUser } from "../auth.ts";
+import { loadDays } from "../history.ts";
 
 export const usage = new Hono<{ Variables: { userId: string } }>();
 
@@ -60,20 +61,8 @@ usage.post("/", async (c) => {
   return c.json({ saved: rows.length });
 });
 
-// Read: everything, added up across your devices, like { "2026-12-18": { "reddit.com": { time, scroll, background } } }.
-usage.get("/", async (c) => {
-  const rows = await sql`
-    select day::text, domain, sum(seconds)::int as time, sum(scroll_px)::float8 as scroll,
-           sum(background_seconds)::int as background
-    from usage
-    where user_id = ${c.get("userId")}
-    group by day, domain
-  `;
-
-  const days: Record<string, Record<string, object>> = {};
-  for (const { day, domain, ...totals } of rows) (days[day] ??= {})[domain] = totals;
-  return c.json(days);
-});
+// Read: everything, added up across your devices.
+usage.get("/", async (c) => c.json(await loadDays(c.get("userId"))));
 
 // Delete: all of your history, from every computer.
 usage.delete("/", async (c) => {

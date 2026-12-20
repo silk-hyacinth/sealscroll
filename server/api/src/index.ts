@@ -4,6 +4,8 @@ import { Hono } from "hono";
 import { auth, setUpAuthTables } from "./auth.ts";
 import { sql } from "./db.ts";
 import { account } from "./routes/account.ts";
+import { friends } from "./routes/friends.ts";
+import { people } from "./routes/people.ts";
 import { profile } from "./routes/profile.ts";
 import { usage } from "./routes/usage.ts";
 import { setUpTables } from "./tables.ts";
@@ -20,6 +22,8 @@ app.get("/api/health", async (c) => {
 
 app.all("/api/auth/*", (c) => auth.handler(c.req.raw));
 app.route("/api/account", account);
+app.route("/api/friends", friends);
+app.route("/api/people", people);
 app.route("/api/profile", profile);
 app.route("/api/usage", usage);
 

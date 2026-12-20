@@ -2,8 +2,6 @@
 // so the website and extension always agree.
 import "../../extension/categories.js";
 
-export const categoryOf: (site: string) => string = (globalThis as any).categoryOf;
-
 // The name of each category, with some examples to show in settings.
 export const CATEGORIES = [
   ["social media", "reddit, youtube, instagram..."],
@@ -11,3 +9,9 @@ export const CATEGORIES = [
   ["games", "roblox, chess.com, steam..."],
   ["other", "everything else"],
 ];
+
+// On other people's pages, some categories are one total instead of a list of sites. That total is named
+// after its category, so "productivity" is in productivity.
+export function categoryOf(site: string): string {
+  return CATEGORIES.some(([name]) => name === site) ? site : (globalThis as any).categoryOf(site);
+}

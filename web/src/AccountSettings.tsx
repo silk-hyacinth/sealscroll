@@ -1,17 +1,23 @@
 // The account section of settings.
-import { deleteAccount, deleteAccountHistory, deleteLocalHistory, type Account } from "./account.ts";
+import { useState } from "react";
+import { deleteAccount, deleteAccountHistory, deleteLocalHistory, savePublic, type Account } from "./account.ts";
 import { ConfirmButton } from "./ConfirmButton.tsx";
 
-export function AccountSettings({ account }: { account: Account | null }) {
+type Props = { account: Account | null; setAccount: (account: Account) => void };
+
+export function AccountSettings({ account, setAccount }: Props) {
   return (
     <>
       {account ? (
-        <dl>
-          <dt>username</dt>
-          <dd>{account.username}</dd>
-          <dt>email</dt>
-          <dd>{hideEmail(account.email)}</dd>
-        </dl>
+        <>
+          <dl>
+            <dt>username</dt>
+            <dd>{account.username}</dd>
+            <dt>email</dt>
+            <dd>{hideEmail(account.email)}</dd>
+          </dl>
+          <PublicPage account={account} setAccount={setAccount} />
+        </>
       ) : (
         <p>log in to see your account</p>
       )}
@@ -38,6 +44,31 @@ export function AccountSettings({ account }: { account: Account | null }) {
         )}
       </div>
     </>
+  );
+}
+
+// The checkbox for who can see sealscroll.com/username.
+function PublicPage({ account, setAccount }: { account: Account; setAccount: (account: Account) => void }) {
+  const [failed, setFailed] = useState(false);
+
+  async function change(isPublic: boolean) {
+    const saved = await savePublic(isPublic);
+    setFailed(!saved);
+    if (saved) setAccount({ ...account, public: isPublic });
+  }
+
+  return (
+    <div className="sees public">
+      <label>
+        <input type="checkbox" checked={account.public} onChange={(e) => change(e.target.checked)} />
+        make my page public
+      </label>
+      <small>
+        lets anyone open <a href={`/${account.username}`}>{location.host}/{account.username}</a>, not just your friends.
+        they'll see social media and games by name, and one total each for productivity and other.
+      </small>
+      {failed && <p role="alert">that didn't work, try again in a bit</p>}
+    </div>
   );
 }
 

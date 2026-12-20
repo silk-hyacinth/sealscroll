@@ -8,7 +8,9 @@ services:
       - ./db:/docker-entrypoint-initdb.d:ro
 
   api:
-    build: ./api
+    build:
+      context: ..
+      dockerfile: server/api/Dockerfile
     restart: unless-stopped
     init: true
     env_file: .env

@@ -22,6 +22,27 @@ export async function setUpTables() {
       add column if not exists animal text
   `;
 
+  // Whether anyone can see their page, or only their friends.
+  await sql`alter table profile add column if not exists public boolean not null default false`;
+
+  // One row per friendship, or per request that hasn't been accepted yet. It points at "profile" instead of
+  // "user", because you need a username to have friends.
+  await sql`
+    create table if not exists friendship (
+      from_user  text        not null references profile (user_id) on delete cascade,
+      to_user    text        not null references profile (user_id) on delete cascade,
+      accepted   boolean     not null default false,
+      created_at timestamptz not null default now(),
+      primary key (from_user, to_user)
+    )
+  `;
+
+  // Two people can only have one row between them, no matter who asked.
+  await sql`
+    create unique index if not exists friendship_pair
+    on friendship (least(from_user, to_user), greatest(from_user, to_user))
+  `;
+
   // Deletes someone's history when their account is deleted. "not valid" means it doesn't mind old test
   // rows that never belonged to anyone.
   await sql`

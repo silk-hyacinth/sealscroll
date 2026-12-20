@@ -15,9 +15,10 @@ type Props = {
   previewLook: (look: Look) => void;
   saveLook: (look: Look) => void;
   account: Account | null;
+  setAccount: (account: Account) => void;
 };
 
-export function Settings({ look, previewLook, saveLook, account }: Props) {
+export function Settings({ look, previewLook, saveLook, account, setAccount }: Props) {
   // An address like /settings#extension opens that section.
   const [open, setOpen] = useState(SECTIONS.find((name) => `#${name}` === location.hash) ?? SECTIONS[0]);
 
@@ -32,7 +33,7 @@ export function Settings({ look, previewLook, saveLook, account }: Props) {
       <section key={open} className="scrolls">
         {open === "customization" && <Customization look={look} previewLook={previewLook} saveLook={saveLook} />}
         {open === "extension" && <ExtensionSettings />}
-        {open === "account" && <AccountSettings account={account} />}
+        {open === "account" && <AccountSettings account={account} setAccount={setAccount} />}
         {open === "local data" && <LocalData />}
       </section>
     </main>

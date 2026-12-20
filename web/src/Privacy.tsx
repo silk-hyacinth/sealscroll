@@ -16,14 +16,13 @@ export function Privacy() {
       </p>
       <p>
         All data is stored locally, unless logged in, after which it will be stored in a user's account for them to see
-        across devices. Accounts store only the Google account information that Better Auth saves by default, and the
-        individual users' customization settings.
+        across devices. Accounts store only the Google account information that Better Auth saves by default, the
+        individual users' customization settings, and their friends.
       </p>
       <p>
-        Only individual users can see their own data, unless they add friends who can see the scrolling history that they
-        decide to allow friends to see (can be customized in friends settings), or if a user decides to make their
-        profile public. No individual website names that are not social media, productivity, or game websites will be
-        visible to other people even if shared; they will only be seen as time spent scrolling "other".
+        Only individual users can see their own data, unless they add friends or decide to make their profile public.
+        Friends can see the names of social media, productivity, and game websites. All other websites are only seen as
+        time spent scrolling "other". On public profiles, productivity websites are only seen as a total too.
       </p>
       <p>
         All data can be deleted on request; go to the delete buttons

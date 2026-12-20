@@ -1,16 +1,14 @@
-// The top right corner, with either the login dropdown or a log out button.
+// The top right corner when you're logged out, with the login dropdown.
 import { useRef, useState } from "react";
-import { logIn, logOut, type Account } from "./account.ts";
+import { logIn } from "./account.ts";
 import { showGoogleButton } from "./google.ts";
 
-export function Login({ account }: { account: Account | null }) {
+export function Login() {
   const button = useRef<HTMLDivElement>(null);
   const [error, setError] = useState("");
 
-  if (account) return <button className="link" onClick={logOut}>log out</button>;
-
   async function finish(token: string) {
-    if (await logIn(token)) location.href = "/";
+    if (await logIn(token)) location.reload(); // so you stay on the same page, like the person you're about to add
     else setError("that didn't work, try again in a bit");
   }
 

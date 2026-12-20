@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
-import { defineMiddleware  } from "hono/handler";
+import type { Context } from "hono";
+import { defineMiddleware } from "hono/handler";
 import { Pool } from "pg";
 
 export const auth = betterAuth({
@@ -32,15 +33,21 @@ export async function setUpAuthTables() {
   await runMigrations();
 }
 
-// put in front of any route that needs a logged-in user.
-export const requireUser = defineMiddleware<{ Variables: { userId: string } }>(async (c, next) => {
+// The ID of whoever is logged in, or undefined if nobody is.
+export async function findLogin(c: Context): Promise<string | undefined> {
   const { response: session, headers } = await auth.api.getSession({
     headers: c.req.raw.headers,
     returnHeaders: true,
   });
-  if (!session) return c.json({ error: "not logged in" }, 401);
   // Better Auth renews the login cookie now and then, so people who use the app stay logged in.
   for (const cookie of headers.getSetCookie()) c.header("Set-Cookie", cookie, { append: true });
-  c.set("userId", session.user.id);
+  return session?.user.id;
+}
+
+// put in front of any route that needs a logged-in user.
+export const requireUser = defineMiddleware<{ Variables: { userId: string } }>(async (c, next) => {
+  const userId = await findLogin(c);
+  if (!userId) return c.json({ error: "not logged in" }, 401);
+  c.set("userId", userId);
   await next();
 });

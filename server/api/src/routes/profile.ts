@@ -1,4 +1,4 @@
-// Reads and saves the logged-in person's profile, which is their username and how their page looks.
+// Reads and saves the logged-in person's profile, which is their username, how their page looks and who can see it.
 import { Hono } from "hono";
 import { z } from "zod";
 import { requireUser } from "../auth.ts";
@@ -8,21 +8,26 @@ export const profile = new Hono<{ Variables: { userId: string } }>();
 
 profile.use(requireUser);
 
-// Profiles will be at sealscroll.com/username, so nobody can take the name of a page.
-const PAGES = ["settings", "privacy", "api", "assets", "login", "logout", "account", "friends", "admin", "about", "help"];
+// Profiles are at sealscroll.com/username, so nobody can take the name of a page, or of one we might add later.
+const PAGES = [
+  "settings", "privacy", "api", "assets", "login", "logout", "account", "friends", "admin", "about", "help",
+  "leaderboard", "stats", "groups", "explore", "search", "download", "support", "terms", "blog", "shop", "home",
+  "user", "users", "profile", "seal", "sealscroll",
+];
 
 const Username = z.object({
   username: z.string().toLowerCase().regex(/^[a-z0-9_]{3,20}$/),
 });
+const Public = z.object({ public: z.boolean() });
 const Look = z.object({
   theme: z.string().regex(/^[a-z ]{1,30}$/),
   color: z.string().regex(/^#[0-9a-f]{6}$/),
   animal: z.string().regex(/^[a-z ]{1,30}$/),
 });
 
-// Sends back { username, theme, color, animal }, or null if they haven't picked a username yet.
+// Sends back { username, theme, color, animal, public }, or null if they haven't picked a username yet.
 profile.get("/", async (c) => {
-  const [row] = await sql`select username, theme, color, animal from profile where user_id = ${c.get("userId")}`;
+  const [row] = await sql`select username, theme, color, animal, public from profile where user_id = ${c.get("userId")}`;
   return c.json(row ?? null);
 });
 
@@ -46,6 +51,16 @@ profile.put("/", async (c) => {
     throw err;
   }
   return c.json({ username });
+});
+
+// Makes their page public, or private again.
+profile.put("/public", async (c) => {
+  const body = Public.safeParse(await c.req.json().catch(() => null));
+  if (!body.success) return c.json({ error: "that has to be true or false" }, 400);
+
+  const saved = await sql`update profile set public = ${body.data.public} where user_id = ${c.get("userId")}`;
+  if (!saved.count) return c.json({ error: "pick a username first" }, 409);
+  return c.json(body.data);
 });
 
 // Saves how their page looks. They need a username first, because that's what creates the profile.

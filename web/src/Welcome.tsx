@@ -3,11 +3,11 @@
 export function Welcome() {
   return (
     <main className="welcome">
-      {/* these two links don't go anywhere until the store page and public profiles exist */}
+      {/* this link doesn't go anywhere until the extension is in the store */}
       <p className="big">Install the <a href="#">sealscroll extension</a> to get started!</p>
       <p>
         or <button className="link" popoverTarget="login">log in</button> to see your scroll history, or check out the
-        dev's sealscroll at <a href="#">sealscroll.com/phyr</a>
+        dev's sealscroll at <a href="/phyr">sealscroll.com/phyr</a>
       </p>
     </main>
   );
