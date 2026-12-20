@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { loadAccount, logOut, saveAccountLook, type Account } from "./account.ts";
 import { AccountMenu } from "./AccountMenu.tsx";
 import { loadAccountDays, loadLocalDays, type Days } from "./data.ts";
+import { ExtensionNote } from "./ExtensionNote.tsx";
 import { Friends } from "./Friends.tsx";
 import { Gear } from "./icons.tsx";
 import { Login } from "./Login.tsx";
@@ -15,7 +16,6 @@ import { Scene } from "./Scene.tsx";
 import { Settings } from "./Settings.tsx";
 import { findTheme } from "./themes/index.ts";
 import { Tracker } from "./Tracker.tsx";
-import { UploadWarning } from "./UploadWarning.tsx";
 import { Welcome } from "./Welcome.tsx";
 
 const path = location.pathname.replace(/\/$/, "") || "/"; // "/phyr/" is the same page as "/phyr"
@@ -90,7 +90,7 @@ export function App() {
         look={look}
         note={account ? <FullStatsNote username={account.username!} /> : <p>log in to save data and add friends!</p>}
       >
-        {account && <UploadWarning />}
+        {account && <ExtensionNote hasData={Object.keys(days).length > 0} />}
       </Tracker>
     );
   }

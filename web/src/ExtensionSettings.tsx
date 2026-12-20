@@ -1,7 +1,7 @@
 // The extension section of settings, for choosing what sealscroll sees. People land here after installing it.
 import { useEffect, useState } from "react";
 import { CATEGORIES } from "./categories.ts";
-import { askExtension } from "./extension.ts";
+import { askExtension, STORE_URL } from "./extension.ts";
 
 type Sees = { sees: string[]; blacklist: string[]; whitelist: string[]; scroll: boolean };
 
@@ -17,7 +17,7 @@ export function ExtensionSettings() {
   }, []);
 
   if (settings === undefined) return null;
-  if (!settings) return <p>Can't find the sealscroll extension, or it needs an update.</p>;
+  if (!settings) return <p>Can't find the <a href={STORE_URL} target="_blank">sealscroll extension</a>, or it needs an update.</p>;
 
   function change(part: Partial<Sees>) {
     const next = { ...settings!, ...part };

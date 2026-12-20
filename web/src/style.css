@@ -238,7 +238,7 @@ fieldset:enabled .untracked { opacity: 0.6; }
   z-index: 1;
 }
 
-.warning { grid-column: 1 / -1; margin: 0; text-align: center; }
+.extension-note { grid-column: 1 / -1; margin: 0; text-align: center; }
 
 .controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 0 31px; }
 .legend { margin-left: auto; font-size: 11px; color: var(--faded); }
