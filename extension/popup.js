@@ -486,7 +486,7 @@ function stars(tick) {
   for (let i = 0; i < 46; i++) {
     const x = Math.floor(noise(i, 91) * W);
     const y = Math.floor(noise(i, 92) ** 1.3 * 38);
-    if ((tick + Math.floor(noise(i, 94) * 9)) % 9 === 0) continue; // twinkling
+    if (i % 2 && (tick + Math.floor(noise(i, 94) * 9)) % 9 === 0) continue; // half of them twinkle
     px(x, y, noise(i, 93) > 0.6 ? "#ffffff" : "#9aa6cf");
   }
 }
@@ -527,8 +527,8 @@ function moonlight(tick) {
   for (let down = 2; down < 15; down++) {
     for (let i = 0; i < 2 + down / 5; i++) {
       const seed = down * 7 + i;
-      if (noise(seed, tick % 6) < 0.35) continue;
-      const across = Math.round(50 + (noise(seed, tick % 5) - 0.5) * (4 + down * 1.2) * 2);
+      if (noise(seed, 99) < 0.3 || noise(seed, tick % 6) < 0.12) continue; // a few blink
+      const across = Math.round(50 + (noise(seed, 96) - 0.5) * (4 + down * 1.2) * 2) + ((tick + seed) % 4 === 0 ? 1 : 0);
       ctx.fillStyle = noise(seed, 98) > 0.5 ? MOON : "#b9c4e4";
       ctx.fillRect(across, 42 + down, 1 + Math.floor(noise(seed, 97) * 3), 1);
     }

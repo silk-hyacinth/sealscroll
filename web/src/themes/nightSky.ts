@@ -33,7 +33,7 @@ export const nightSky: Theme = {
 };
 
 const MOON = "#f4f1dc";
-const moonX = (width: number) => Math.round(width * 0.68);
+const moonX = (width: number) => (width < 160 ? width - 13 : Math.round(width * 0.68)); // on phones, off to the side of your name and animal
 
 // A soft band of light across the sky, thick with tiny stars, with darker dust along the middle.
 function milkyWay({ width, horizon, box }: Art) {
@@ -61,7 +61,8 @@ function stars({ width, horizon, time, box }: Art) {
     const x = Math.floor(noise(i, 91) * width);
     const y = Math.floor(noise(i, 92) ** 1.3 * (horizon - 6)); // fewer near the horizon
     const bright = noise(i, 93);
-    const twinkle = Math.floor(time * 2 + noise(i, 94) * 20) % 20;
+    const twinkles = noise(i, 99) < 0.5; // only half of them, so it's calm
+    const twinkle = twinkles ? Math.floor(time * 2 + noise(i, 94) * 20) % 20 : 10;
     if (bright > 0.988 && twinkle !== 0) {
       box(x - 1, y, 3, 1, "#ffffffa0");
       box(x, y - 1, 1, 3, "#ffffffa0");
@@ -88,7 +89,7 @@ function shootingStar({ width, horizon, time, box }: Art) {
 // A full moon with a soft glow and a few gray patches.
 function moon({ width, horizon, box }: Art) {
   const x = moonX(width);
-  const y = Math.round(horizon * 0.32);
+  const y = Math.round(Math.min(horizon * 0.25, 24)); // high up, above the writing under your name
   for (const [radius, color] of [[22, "#ffffff06"], [17, "#ffffff08"], [13, "#fffbe60f"]] as const) {
     for (let j = -radius; j <= radius; j++) {
       const half = Math.round(Math.sqrt(radius * radius - j * j));
@@ -140,18 +141,19 @@ function rowboat({ width, horizon, time, tick, box, sprite }: Art) {
   box(x + 28, y - 8, 5, 5, "#ffd27a1f");
 }
 
-// The moon's reflection: a path of short, glimmering lines on the water, wider closer to you.
+// The moon's reflection: a path of short lines on the water, wider closer to you. Each one stays in about the same
+// place and sways a pixel or so, and now and then a few of them blink.
 function moonlight({ width, horizon, time, box }: Art) {
   const x = moonX(width);
-  const frame = Math.floor(time * 4);
+  const frame = Math.floor(time * 2);
   box(x - 4, horizon, 9, 1, "#b9c4e4"); // brightest right under the moon, where the water meets the sky
   for (let down = 1; down < 22; down++) {
     const wide = 3 + down * 1.2;
     for (let i = 0; i < 4 + down / 4; i++) {
       const seed = down * 7 + i;
-      if (noise(seed, frame % 8) < 0.35) continue;
+      if (noise(seed, 99) < 0.3 || noise(seed, frame % 6) < 0.12) continue;
       const long = 1 + Math.floor(noise(seed, 97) * (2 + down / 4));
-      const across = Math.round(x + (noise(seed, frame % 5) - 0.5) * wide * 2);
+      const across = Math.round(x + (noise(seed, 96) - 0.5) * wide * 2 + Math.sin(time * 1.4 + seed) * 1.2);
       box(across, horizon + down, long, 1, noise(seed, 98) > 0.5 ? MOON : "#b9c4e4");
     }
   }

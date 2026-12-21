@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "sealscroll",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq2qa4wx2IszC7EqRarrF2Z1Xjs/45+u+FtNSgmKa6lxCL6msH/vRKTo7dc5MoLxpRZ0zKqPNfRMPSt+MFWVTtOyNovyXfvilCOeboQqpMpG/jBmneFSZ9sIodKqZQhbwstwmQxDTP6JNd19Qfkz0HgoV6hgeIgrZ4hiiK9E/MkcrvrDUJys3dW6qfzO2SYOLBvBUIKpFRyL51PAwdHoes+O9mwrFH6ndtX0WOWKVak8mHhRFvahVuSdREf6CwP6exiS8SpACTv8729sRlzn15Ebw1CmhMpFwFaaziAPhEGAEngTGtg9O1oahLWMlsWcVDHmoPu9DsEmqt2AdXSfMkwIDAQAB",
   "description": "sealscroll shows you how much time you spend doomscrolling on websites and how far you doomscroll. also seals!",
   "permissions": ["tabs", "storage", "idle", "alarms", "scripting"],
