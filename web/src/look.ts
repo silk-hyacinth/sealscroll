@@ -31,6 +31,12 @@ export function rememberLook(look: Look) {
   localStorage.setItem("animal", look.animal);
   if (look.drawing) localStorage.setItem("drawing", look.drawing);
   else localStorage.removeItem("drawing");
+  shareTheme(look);
+}
+
+// Gives the extension a copy of the theme for its popup. The website does this every time it opens too,
+// so the popup catches up even if the extension was installed after the theme was picked.
+export function shareTheme(look: Look) {
   askExtension({ type: "setTheme", theme: look.theme, color: look.color, ink: variables(look)["--ink"] ?? "#3d4250" });
 }
 

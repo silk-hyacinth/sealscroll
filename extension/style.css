@@ -8,6 +8,8 @@
 [data-theme="winter cliffs"] { --paper: #f3f0f7; --ink: #2b3044; }
 [data-theme="winter storm"] { --paper: #2b3547; --ink: #f4f7fa; }
 [data-theme="frozen sea"] { --paper: #f4fafd; --ink: #1f3447; }
+[data-theme="beach"] { --paper: #fff8ea; --ink: #263645; }
+[data-theme="night sky"] { --paper: #18213a; --ink: #eef1fb; }
 
 
 body {
@@ -39,7 +41,8 @@ a { color: inherit; }
   color: #1f4250;
 }
 [data-theme="winter cliffs"] .popup nav, [data-theme="frozen sea"] .popup nav { color: #10262f; }
-[data-theme="winter storm"] .popup nav { color: #eef5f8; }
+[data-theme="winter storm"] .popup nav, [data-theme="night sky"] .popup nav { color: #eef5f8; }
+[data-theme="beach"] .popup nav { color: #0f3b45; }
 .popup nav a { text-decoration-style: dotted; }
 .popup nav a:hover { color: #fff; }
 

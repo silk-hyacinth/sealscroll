@@ -8,9 +8,10 @@ export type AnimalLook = { animal: string | null; drawing: string | null };
 
 export const animalColors: Record<string, string> = { ...COLORS, k: "var(--feathers)" };
 
-// The colors for a drawing, with the digits 0 to 7 as the colors its artist picked.
+// The colors for a drawing, with the digits 0 to 7 as the colors its artist picked. Unlike the birds, a drawing's
+// outline doesn't change with the theme, so it always looks the way it did while it was being drawn.
 export function withPicked(picked: string[]): Record<string, string> {
-  return { ...animalColors, ...Object.fromEntries(picked.map((color, i) => [String(i), color])) };
+  return { ...COLORS, ...Object.fromEntries(picked.map((color, i) => [String(i), color])) };
 }
 
 export function Animal({ look, scale = 3 }: { look: AnimalLook; scale?: number }) {

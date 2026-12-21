@@ -61,19 +61,20 @@ export const HEAD_B = HEAD_A.map((row, i) => (i === 4 ? "kggggggggggggggk" : row
 
 // Seal resting on land with its head up, facing right. Frame B blinks and lifts its tail.
 export const SIT_A = [
-  "................kkkkkk....",
-  "...............khhhgggkk..",
-  "..............khhggggggk..",
-  "..............khgggwkggk..",
-  "kkk...........kggggkkgggk.",
-  "kggk.........kgggggppggnk.",
-  ".kggk....kkkkkggggglllggk.",
-  "..kggkkkkhhhggggggllllkk..",
-  "...kgggghhgggggggglllk....",
-  "...kkgggggggggggglllllk...",
-  "....kkggggggglllllllllk...",
-  "......kkkklllllllkkggggk..",
-  "..........kkkkkkk..kkkkk..",
+  "..................kkkkkk....",
+  ".................khhhgggkk..",
+  "................khhggggggk..",
+  "................khgggwkggk..",
+  "kkk.............kggggkkgggk.",
+  "kggk...........kgggggppggnk.",
+  ".kggk....kkkkkkkggggglllggk.",
+  "..kggkkkkhhhhhggggggllllkk..",
+  "...kgggghhgggggggggglllk....",
+  "...kggggggggggggggglllllk...",
+  "...kkgggggggggggggglllllk...",
+  "....kkggggggggglllllllllk...",
+  "......kkkklllllllllkkggggk..",
+  "..........kkkkkkkkk..kkkkk..",
 ];
 const SIT_TAIL_B: Record<number, string> = { 3: "kkk..", 4: "kggk.", 5: "kggk.", 6: ".kggk" };
 export const SIT_B = SIT_A.map((row, i) =>

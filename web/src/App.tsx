@@ -7,7 +7,7 @@ import { ExtensionNote } from "./ExtensionNote.tsx";
 import { Friends } from "./Friends.tsx";
 import { Gear } from "./icons.tsx";
 import { Login } from "./Login.tsx";
-import { applyLook, rememberLook, savedLook, type Look } from "./look.ts";
+import { applyLook, rememberLook, savedLook, shareTheme, type Look } from "./look.ts";
 import { loadFriends, type Friend } from "./people.ts";
 import { PersonPage } from "./PersonPage.tsx";
 import { PickUsername } from "./PickUsername.tsx";
@@ -37,7 +37,10 @@ export function App() {
       if (loaded?.look) {
         setLook(loaded.look);
         rememberLook(loaded.look);
-      } else if (loaded?.username) saveAccountLook(savedLook());
+      } else {
+        shareTheme(savedLook());
+        if (loaded?.username) saveAccountLook(savedLook());
+      }
     });
   }, []);
 

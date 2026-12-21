@@ -11,6 +11,8 @@ const ctx = document.getElementById("scene").getContext("2d");
 const WINTER = THEME === "winter cliffs";
 const STORM = THEME === "winter storm";
 const FROZEN = THEME === "frozen sea";
+const BEACH = THEME === "beach";
+const NIGHT = THEME === "night sky";
 
 // set by the theme
 const styles = getComputedStyle(document.documentElement);
@@ -21,6 +23,8 @@ const SEAS = {
   "winter cliffs": { line: "#4d8794", body: "#7fb0b8", deep: "#5b919c", streak: "#a9ced1", foam: "#ffffff" },
   "winter storm": { line: "#9cc3cf", body: "#44697c", deep: "#34546a", streak: "#5f8798", foam: "#f2f8fa" },
   "frozen sea": { line: "#5d9db5", body: "#79b4c9", deep: "#62a3bc", streak: "#a5d2e0", foam: "#ffffff" },
+  beach: { line: "#2fb3c6", body: "#56cdd6", deep: "#3cb8c9", streak: "#a4ece9", foam: "#ffffff" },
+  "night sky": { line: "#5d74a8", body: "#1d2b4d", deep: "#16213c", streak: "#2d4373", foam: "#cdd8f3" },
 };
 const SEA = SEAS[THEME] ?? { line: "#4fa6c8", body: "#86cfe3", deep: "#74c2da", streak: "#b3e4ef", foam: "#ffffff" };
 const SPARK = "#e9a94f";
@@ -74,6 +78,26 @@ const HEAD_A = [
   "kggggggggggggggk",
 ];
 const HEAD_B = HEAD_A.map((row, i) => (i === 4 ? "kggggggggggggggk" : row));
+
+// Seal resting on land with its head up, facing right. Frame B blinks and lifts its tail.
+const SIT_A = [
+  "..................kkkkkk....",
+  ".................khhhgggkk..",
+  "................khhggggggk..",
+  "................khgggwkggk..",
+  "kkk.............kggggkkgggk.",
+  "kggk...........kgggggppggnk.",
+  ".kggk....kkkkkkkggggglllggk.",
+  "..kggkkkkhhhhhggggggllllkk..",
+  "...kgggghhgggggggggglllk....",
+  "...kggggggggggggggglllllk...",
+  "...kkgggggggggggggglllllk...",
+  "....kkggggggggglllllllllk...",
+  "......kkkklllllllllkkggggk..",
+  "..........kkkkkkkkk..kkkkk..",
+];
+const SIT_TAIL_B = { 3: "kkk..", 4: "kggk.", 5: "kggk.", 6: ".kggk" };
+const SIT_B = SIT_A.map((row, i) => (SIT_TAIL_B[i] ? SIT_TAIL_B[i] + row.slice(5) : row).replace("wk", i === 3 ? "gg" : "wk"));
 
 // Tiny lowercase pixel font, with just the letters and numbers we need.
 const FONT = {
@@ -198,6 +222,8 @@ const SUNSET = [[0, "#e7b6cf"], [12, "#f3bcc6"], [22, "#f8cbb9"], [31, "#fbd9b0"
 const DUSK = [[0, "#a7b1d6"], [10, "#b7b2d5"], [19, "#cdb9d3"], [27, "#e6c5c9"], [33, "#f6d6ae"], [38, "#fce4a4"]];
 const STORMY = [[0, "#232b3b"], [8, "#2c3749"], [16, "#374559"], [24, "#43536a"], [31, "#566a7e"], [37, "#7d929c"]];
 const ICY = [[0, "#b3d1e6"], [9, "#c1dbec"], [18, "#cfe4f1"], [26, "#dcecf5"], [33, "#e9f4f9"], [38, "#f6fbfc"]];
+const SUNNY = [[0, "#5fbfee"], [9, "#7fcdf1"], [18, "#9fdaf3"], [26, "#bde6f3"], [33, "#d8f1f0"], [38, "#effae9"]];
+const STARRY = [[0, "#060a18"], [9, "#0a1126"], [18, "#0f1833"], [26, "#152042"], [33, "#1c2950"], [38, "#25345e"]];
 const SUN = { x: 80, y: 42, r: 9, color: "#ff9f82", core: "#ffb98e", glint: "#ffe2b0" };
 
 function sky(bands) {
@@ -276,6 +302,239 @@ function iceSheets() {
   }
 }
 
+// A number from 0 to 1 that looks random but is always the same for the same x and y.
+function noise(x, y = 0) {
+  const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+// Fills a circle, or the top half of one.
+function disc(x, y, r, color, topHalf = false) {
+  for (let j = -r; j <= (topHalf ? 0 : r); j++) {
+    const half = Math.round(Math.sqrt(r * r - j * j));
+    ctx.fillStyle = color;
+    ctx.fillRect(x - half, y + j, half * 2 + 1, 1);
+  }
+}
+
+// Winter storm theme: dark clouds blowing across the top, and lightning now and then.
+function stormClouds(tick) {
+  for (const [color, y, speed, size] of [["#39475c", 14, 1, 4], ["#2f3b4e", 9, 2, 5], ["#1d2431", 3, 3, 6]]) {
+    for (let i = 0; i < 8; i++) {
+      const x = ((i * 17 + tick * speed) % 136) - 18;
+      const half = size + Math.floor(noise(i, size) * 4);
+      for (let j = -half; j <= half; j++) {
+        const tall = Math.round(Math.sqrt(half * half - j * j) * 0.55);
+        ctx.fillStyle = color;
+        ctx.fillRect(x + j, y - tall, 1, tall * 2);
+      }
+    }
+  }
+}
+function lightning(tick) {
+  if (tick % 12 > 1) return;
+  const strike = Math.floor(tick / 12);
+  if (tick % 12 === 0) {
+    ctx.fillStyle = "#c9dcff22";
+    ctx.fillRect(0, 0, W, 42);
+  }
+  let x = 30 + Math.round(noise(strike, 1) * 30);
+  for (let y = 12; y < 42; y += 3) {
+    const next = x + Math.round((noise(y, strike) - 0.5) * 6);
+    for (let j = 0; j < 3; j++) px(Math.round(x + ((next - x) * j) / 3), y + j, tick % 12 ? "#b9c9e8" : "#ffffff");
+    x = next;
+  }
+}
+
+// Frozen sea theme: a pale sun low in the sky, with a ring of light around it from the ice in the air.
+function haloSun() {
+  for (let i = 0; i < 48; i++) {
+    const turn = (i / 48) * Math.PI * 2;
+    if (i % 3) px(Math.round(16 + Math.cos(turn) * 8), Math.round(22 + Math.sin(turn) * 8), "#fff3d6");
+  }
+  disc(16, 22, 3, "#fff6df");
+  for (const side of [-8, 8]) {
+    ctx.fillStyle = "#ffe6b8";
+    ctx.fillRect(16 + side - 1, 21, 3, 3);
+  }
+}
+function farIcebergs() {
+  for (const [x, long, tall] of [[58, 12, 3], [74, 8, 2], [86, 14, 4]]) {
+    for (let i = 0; i < long; i++) {
+      const height = Math.min(tall, Math.round(Math.min(i, long - i) * 0.8));
+      ctx.fillStyle = i < long / 2 ? "#dcebf4" : "#c3dcea";
+      ctx.fillRect(x + i, 42 - height, 1, height + 1);
+    }
+  }
+}
+
+// Beach theme: a bright sun, sand on the left with a palm tree, a seal on a towel under an umbrella, and waves washing up.
+const SAND = "#f6dfa8";
+function sandTop(x) {
+  if (x < 30) return 38;
+  if (x < 46) return 38 + ((x - 30) / 16) * 5;
+  return 43 + Math.min(1, (x - 46) / 26) ** 1.6 * 32; // slowly at first, then dropping away under the water
+}
+// Blends two "#rrggbb" colors, from all of the first (0) to all of the second (1).
+function mix(a, b, amount) {
+  const part = (hex, i) => parseInt(hex.slice(i, i + 2), 16);
+  return "#" + [1, 3, 5].map((i) => Math.round(part(a, i) + (part(b, i) - part(a, i)) * amount).toString(16).padStart(2, "0")).join("");
+}
+function beachSun(tick) {
+  for (let i = 0; i < 8; i++) {
+    const turn = (i / 8) * Math.PI * 2;
+    const long = (i % 2 ? 2 : 3) + (tick % 2);
+    for (let r = 0; r < long; r++) px(Math.round(50 + Math.cos(turn) * (7 + r)), Math.round(18 + Math.sin(turn) * (7 + r)), "#ffad2e");
+  }
+  // flat, with just an edge and a middle, because it's too bright to see any shading
+  disc(50, 18, 5, "#ffad2e");
+  disc(50, 18, 4, "#ffd84a");
+}
+function sand() {
+  for (let x = 0; x < 72; x++) {
+    const top = Math.round(sandTop(x));
+    if (top > 43) {
+      // clear shallow water over the sand, turning back into the sea as it gets deeper, with the sand fading into it
+      const deep = Math.min(1, (top - 44) / 18);
+      const shade = (amount, y) => Math.floor(amount * 4 + ((x + y) % 2) * 0.5) / 4;
+      for (let y = 43; y < Math.min(top, H); y++) px(x, y, mix("#86d8cf", y >= 55 ? SEA.deep : SEA.body, shade(deep, y)));
+      for (let y = top; y < H; y++) px(x, y, mix(y === top ? "#dcb57a" : "#ecca8b", y >= 55 ? SEA.deep : SEA.body, Math.min(0.9, shade(deep * 0.9, y))));
+      continue;
+    }
+    ctx.fillStyle = SAND;
+    ctx.fillRect(x, top, 1, H - top);
+    ctx.fillStyle = "#ecca8b";
+    ctx.fillRect(x, top + 2, 1, H - top);
+    if (x > 30) {
+      ctx.fillStyle = "#dcb57a";
+      ctx.fillRect(x, top, 1, 2);
+    }
+    if (noise(x, 71) > 0.75) px(x, top + 4 + Math.floor(noise(x, 72) * 6), "#e0b97c");
+  }
+}
+// A wave rushes up the sand and slides back, with a little bump rolling in before it.
+function wash(tick) {
+  const reach = [0, 0, 7, 4][tick % 4];
+  for (let x = 43 - reach; x <= 45; x++) px(x, Math.round(sandTop(x)), x === 43 - reach ? "#ffffff" : "#a6e6e0");
+  if (reach) px(43 - reach, Math.round(sandTop(43 - reach)) - 1, "#ffffff");
+  const bump = [58, 50, 0, 0][tick % 4];
+  if (bump) {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(bump - 2, 41, 4, 1);
+    ctx.fillRect(bump - 1, 40, 2, 1);
+  }
+}
+function palm(tick) {
+  let top = [1, 38];
+  for (let i = 0; i < 21; i++) {
+    const x = 1 + Math.round((i / 21) ** 2 * 6);
+    ctx.fillStyle = i % 3 === 0 ? "#8a5c33" : "#a8763f";
+    ctx.fillRect(x, 38 - i, 2, 1);
+    top = [x, 38 - i];
+  }
+  const [tx, ty] = top;
+  ctx.fillStyle = "#6b4423";
+  ctx.fillRect(tx, ty + 1, 2, 2);
+  const sway = tick % 2;
+  for (const [angle, long, droop] of [[-2.8, 7, 0.5], [-2.2, 8, 0.45], [-1.4, 5, 0.2], [-0.8, 8, 0.45], [-0.2, 8, 0.55], [0.4, 6, 0.6]]) {
+    for (let i = 0; i < long; i++) {
+      const along = i / long;
+      const x = Math.round(tx + 1 + Math.cos(angle) * i + sway * along);
+      const y = Math.round(ty + Math.sin(angle) * i + droop * i * along * 1.4);
+      px(x, y, i % 3 === 0 ? "#2f7d3e" : "#3f9a4c");
+      if (i > 1 && i % 2 === 0) px(x, y + 1, "#2f7d3e");
+    }
+  }
+}
+function lounging(tick) {
+  for (let x = 2; x < 36; x++) {
+    ctx.fillStyle = Math.floor(x / 3) % 2 ? "#ff8a7a" : "#fff3e4"; // the towel
+    ctx.fillRect(x, 37, 1, 2);
+  }
+  sprite(tick % 2 ? SIT_B : SIT_A, 4, 38 - SIT_A.length);
+  ctx.fillStyle = "#1d2230"; // sunglasses
+  ctx.fillRect(24, 27, 4, 2);
+  ctx.fillRect(21, 27, 3, 1);
+  px(24, 27, "#8fd8ff");
+  // the umbrella, leaning over the seal
+  for (let i = 0; i < 20; i++) px(37 - Math.round(i * 0.25), 40 - i, "#7a5b45");
+  for (let j = 0; j <= 5; j++) {
+    const half = Math.round(Math.sqrt(1 - ((5 - j) / 5) ** 2) * 10);
+    for (let i = -half; i <= half; i++) px(32 + i, 15 + j, Math.floor(((i + 10) / 20) * 5) % 2 ? "#fff6ec" : "#ff6f61");
+  }
+  for (let i = -10; i <= 10; i++) if ((i + 10) % 4 < 2) px(32 + i, 21, Math.floor((i + 10) / 4) % 2 ? "#fff6ec" : "#e85a4f");
+}
+
+// Night sky theme: the milky way, stars, a full moon, a sailboat far out and moonlight glimmering on the water.
+const MOON = "#f4f1dc";
+function milkyWay() {
+  for (let x = 0; x < W; x++) {
+    const y = 40 - x * 0.36 + (noise(Math.floor(x / 6), 81) - 0.5) * 3;
+    ctx.fillStyle = "#ffffff0a";
+    ctx.fillRect(x, Math.round(y - 7), 1, 14);
+    ctx.fillStyle = "#c8d2ff10";
+    ctx.fillRect(x, Math.round(y - 4), 1, 8);
+    ctx.fillStyle = "#060a1866";
+    ctx.fillRect(x, Math.round(y + (noise(Math.floor(x / 4), 83) - 0.3) * 4), 1, 1);
+  }
+  for (let i = 0; i < 90; i++) {
+    const x = Math.floor(noise(i, 85) * W);
+    px(x, Math.round(40 - x * 0.36 + (noise(i, 86) + noise(i, 87) - 1) * 9), noise(i, 88) > 0.85 ? "#ffffffb0" : "#c9d3f566");
+  }
+}
+function stars(tick) {
+  for (let i = 0; i < 46; i++) {
+    const x = Math.floor(noise(i, 91) * W);
+    const y = Math.floor(noise(i, 92) ** 1.3 * 38);
+    if ((tick + Math.floor(noise(i, 94) * 9)) % 9 === 0) continue; // twinkling
+    px(x, y, noise(i, 93) > 0.6 ? "#ffffff" : "#9aa6cf");
+  }
+}
+function moon() {
+  disc(50, 22, 7, "#ffffff10");
+  disc(50, 22, 4, MOON);
+  px(49, 20, "#ddd8bd");
+  ctx.fillStyle = "#ddd8bd";
+  ctx.fillRect(51, 22, 2, 2);
+  px(48, 24, "#ddd8bd");
+}
+// A little rowboat where the swimming seal usually is, with the seal sitting in it and rowing.
+const BOAT = [
+  "rr..................rr",
+  ".rrrrrrrrrrrrrrrrrrrr.",
+  ".bbbbbbbbbbbbbbbbbbbb.",
+  "..pppppppppppppppppp..",
+  "....dddddddddddddd....",
+];
+const BOAT_COLORS = { r: "#b9976d", b: "#5e3f2c", p: "#7a543a", d: "#3f2a1e" };
+function rowboat(tick) {
+  const y = 38 + (tick % 4 === 1 ? 1 : 0);
+  sprite(tick % 2 ? HEAD_B : HEAD_A, 15, y - 8);
+  const reach = tick % 2 ? 6 : 5; // the oars, sweeping back and forth
+  for (const [fromX, side] of [[17, -1], [32, 1]]) {
+    for (let i = 0; i <= 5; i++) px(fromX + side * Math.round((reach * i) / 5), y + 1 + i * 0.7, "#8a6a4a");
+    px(fromX + side * reach, 44, "#cdd8f3");
+  }
+  BOAT.forEach((row, j) => [...row].forEach((c, i) => BOAT_COLORS[c] && px(12 + i, y + j, BOAT_COLORS[c])));
+  ctx.fillStyle = "#3f2a1e"; // a little lantern at the back
+  ctx.fillRect(32, y - 3, 1, 3);
+  ctx.fillStyle = "#ffd27a";
+  ctx.fillRect(31, y - 5, 3, 2);
+}
+function moonlight(tick) {
+  ctx.fillStyle = "#b9c4e4";
+  ctx.fillRect(47, 43, 7, 1);
+  for (let down = 2; down < 15; down++) {
+    for (let i = 0; i < 2 + down / 5; i++) {
+      const seed = down * 7 + i;
+      if (noise(seed, tick % 6) < 0.35) continue;
+      const across = Math.round(50 + (noise(seed, tick % 5) - 0.5) * (4 + down * 1.2) * 2);
+      ctx.fillStyle = noise(seed, 98) > 0.5 ? MOON : "#b9c4e4";
+      ctx.fillRect(across, 42 + down, 1 + Math.floor(noise(seed, 97) * 3), 1);
+    }
+  }
+}
+
 function draw(frame, tick) {
   if (THEME === "sunset") {
     sky(SUNSET);
@@ -285,10 +544,22 @@ function draw(frame, tick) {
     snowfall(tick);
   } else if (STORM) {
     sky(STORMY);
+    stormClouds(tick);
+    lightning(tick);
   } else if (FROZEN) {
     sky(ICY);
+    haloSun();
+    farIcebergs();
     iceberg();
     snowfall(tick);
+  } else if (BEACH) {
+    sky(SUNNY);
+    beachSun(tick);
+  } else if (NIGHT) {
+    sky(STARRY);
+    milkyWay();
+    stars(tick);
+    moon();
   } else {
     ctx.fillStyle = PAPER;
     ctx.fillRect(0, 0, W, H);
@@ -309,18 +580,29 @@ function draw(frame, tick) {
     sparkle(frame ? 96 : 55, frame ? 4 : 8);
   }
 
-  // swimming seal: head first, then the water covers its neck
+  // swimming seal: head first, then the water covers its neck. On the beach it's lying on the sand, and at night it's in a boat.
   const bob = STORM ? surface(25, tick) - 42 : 0;
-  sprite(frame ? HEAD_B : HEAD_A, 17, (frame ? 33 : 32) + bob);
+  if (!BEACH && !NIGHT) sprite(frame ? HEAD_B : HEAD_A, 17, (frame ? 33 : 32) + bob);
   if (STORM) sprite(Array(5).fill(HEAD_A[11]), 17, 44 + bob); // more neck, for when a wave drops
   water(tick);
   if (STORM) sleet(tick);
   if (FROZEN) iceSheets();
   if (THEME === "sunset") sunGlints(frame);
-  px(15, 42 + bob, SEA.foam);
-  px(34, 42 + bob, SEA.foam);
-  if (frame) px(14, 41 + bob, SEA.foam);
-  else px(35, 41 + bob, SEA.foam);
+  if (NIGHT) {
+    moonlight(tick);
+    rowboat(tick);
+  }
+  if (BEACH) {
+    sand();
+    wash(tick);
+    palm(tick);
+    lounging(tick);
+  } else if (!NIGHT) {
+    px(15, 42 + bob, SEA.foam);
+    px(34, 42 + bob, SEA.foam);
+    if (frame) px(14, 41 + bob, SEA.foam);
+    else px(35, 41 + bob, SEA.foam);
+  }
 
   todayText();
 }

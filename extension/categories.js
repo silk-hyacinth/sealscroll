@@ -163,6 +163,7 @@ const CATEGORIES = {
     thewikigame.com wikispeedruns.com akinator.com monkeytype.com typeracer.com nitrotype.com keymash.io
     10fastfingers.com humanbenchmark.com aimlabs.com speedrun.com
     ign.com gamespot.com game8.co liquipedia.net hltv.org vlr.gg faceit.com fandom.com
+    sealscroll.com
   `,
 };
 

@@ -1,6 +1,8 @@
 // The list of themes people can pick. To add one, write a file like sunset.ts and add it to "themes".
+import { beach } from "./beach.ts";
 import { flat } from "./flat.ts";
 import { frozenSea } from "./frozenSea.ts";
+import { nightSky } from "./nightSky.ts";
 import { sunset } from "./sunset.ts";
 import { winterCliffs } from "./winterCliffs.ts";
 import { winterStorm } from "./winterStorm.ts";
@@ -34,9 +36,11 @@ export type Theme = {
 export const themes: Record<string, Theme> = {
   flat,
   sunset,
+  beach,
   "winter cliffs": winterCliffs,
   "winter storm": winterStorm,
   "frozen sea": frozenSea,
+  "night sky": nightSky,
 };
 
 // Uses flat if there's no theme with that name, such as one that was removed.

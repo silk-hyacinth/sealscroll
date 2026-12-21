@@ -1,7 +1,7 @@
 // Decides which websites sealscroll sees. Anything it doesn't see is never saved.
 // People change this on the website, in settings under "extension", and it stays on this computer.
 
-const DEFAULT_SEES = { sees: ["social media"], blacklist: [], whitelist: [] };
+const DEFAULT_SEES = { sees: ["social media", "games"], blacklist: [], whitelist: [] };
 
 const isListed = (site, list) => {
   const domain = site.split("/")[0];

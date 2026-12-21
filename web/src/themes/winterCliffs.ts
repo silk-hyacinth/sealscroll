@@ -96,7 +96,7 @@ function cliffs(art: Art) {
     box(x, top - 1 + deep, 1, 1, SNOW_SHADE);
   }
 
-  sprite(tick % 2 ? SIT_B : SIT_A, shore + 4, horizon - 18);
+  sprite(tick % 2 ? SIT_B : SIT_A, shore + 4, horizon - 5 - SIT_A.length);
 }
 
 // Splits the rock into tall, slanted, uneven faces, and says which one a pixel is on.
