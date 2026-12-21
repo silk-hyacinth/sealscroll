@@ -5,13 +5,15 @@ export type Totals = { time: number; scroll: number; background: number };
 export type Stat = keyof Totals;
 export type Day = Record<string, Totals>; // "reddit.com" -> its totals
 export type Days = Record<string, Day>; // "2026-12-18" -> that day's sites
+export type Hours = Record<string, Record<string, number[]>>; // "2026" -> "reddit.com" -> seconds in each hour, from 12am
+export type Usage = { days: Days; hours: Hours };
 
 // What's in your account, from every computer you use. The extension uploads first, so it's up to date.
-export async function loadAccountDays(): Promise<Days | null> {
+export async function loadAccountUsage(): Promise<Usage | null> {
   const uploaded = await askExtension({ type: "loggedIn" });
   if (!uploaded) {
     // If the extension is here but couldn't upload, its own data is the most complete.
-    const local = await loadLocalDays();
+    const local = await loadLocalUsage();
     if (local) return local;
   }
   try {
@@ -23,23 +25,26 @@ export async function loadAccountDays(): Promise<Days | null> {
 }
 
 // Everything the extension has saved on this computer, or null if it isn't here.
-export async function loadLocalDays(): Promise<Days | null> {
+export async function loadLocalUsage(): Promise<Usage | null> {
   const saved: Record<string, Day> | null = await askExtension({ type: "getUsage" });
   if (!saved) return null;
 
-  // Saved by hour ("2026-12-18T14"), or by whole day in older versions, and adds up per day
+  // Saved by hour ("2026-12-18T14"), or by whole day in older versions, and adds up per day and per hour of the year
   const days: Days = {};
+  const hours: Hours = {};
   for (const [key, sites] of Object.entries(saved)) {
     if (!/^\d{4}-\d{2}-\d{2}(T\d{2})?$/.test(key)) continue;
     const day = (days[key.slice(0, 10)] ??= {});
+    const year = (hours[key.slice(0, 4)] ??= {});
     for (const [site, t] of Object.entries(sites)) {
       const sum = (day[site] ??= { time: 0, scroll: 0, background: 0 });
       sum.time += t.time;
       sum.scroll += t.scroll;
       sum.background += t.background ?? 0;
+      if (key.length > 10 && t.time > 0) (year[site] ??= Array(24).fill(0))[Number(key.slice(11))] += t.time;
     }
   }
-  return days;
+  return { days, hours };
 }
 
 // Says which sites to count, such as only reddit.com or only games.

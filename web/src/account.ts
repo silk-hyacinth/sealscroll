@@ -2,8 +2,9 @@
 import { askExtension } from "./extension.ts";
 import type { Look } from "./look.ts";
 
-// What other people see on your page. "shown" lists the categories whose sites they see by name.
-export type Sharing = { onlyTotal: boolean; shown: string[] };
+// What other people see on your page. "shown" lists the categories whose sites they see by name,
+// and "showHours" is whether they see the time of day bars.
+export type Sharing = { onlyTotal: boolean; shown: string[]; showHours: boolean };
 
 export type Account = {
   email: string;
@@ -35,7 +36,11 @@ export async function loadAccount(): Promise<Account | null> {
         ? { theme: profile.theme, color: profile.color, animal: profile.animal ?? "puffin", drawing: profile.drawing }
         : null,
       public: profile?.public ?? false,
-      sharing: { onlyTotal: profile?.onlyTotal ?? false, shown: profile?.shown ?? ["social media", "games"] },
+      sharing: {
+        onlyTotal: profile?.onlyTotal ?? false,
+        shown: profile?.shown ?? ["social media", "games"],
+        showHours: profile?.showHours ?? true,
+      },
     };
   } catch {
     return null;

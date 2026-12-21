@@ -1,13 +1,13 @@
 // The local data section of settings, listing everything the extension has saved on this computer.
 import { useEffect, useState } from "react";
-import { dayName, format, loadLocalDays, total, type Days } from "./data.ts";
+import { dayName, format, loadLocalUsage, total, type Days } from "./data.ts";
 import { STORE_URL } from "./extension.ts";
 
 export function LocalData() {
   const [days, setDays] = useState<Days | null>(); // undefined while loading, null if there's no extension
 
   useEffect(() => {
-    loadLocalDays().then(setDays);
+    loadLocalUsage().then((usage) => setDays(usage && usage.days));
   }, []);
 
   if (days === undefined) return null;

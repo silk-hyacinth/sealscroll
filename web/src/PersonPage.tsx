@@ -50,7 +50,14 @@ export function PersonPage({ username, loggedIn, showLook, onFriendsChanged }: P
   }
   const look = person.look ?? { animal: null, drawing: null };
   return (
-    <Tracker days={person.days} username={person.username} look={look} note={button} onlyTotal={person.onlyTotal} />
+    <Tracker
+      days={person.days}
+      hours={person.hours}
+      username={person.username}
+      look={look}
+      note={button}
+      onlyTotal={person.onlyTotal}
+    />
   );
 }
 

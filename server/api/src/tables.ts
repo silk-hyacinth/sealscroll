@@ -37,6 +37,9 @@ export async function setUpTables() {
       add column if not exists shown text[] not null default '{social media,games}'
   `;
 
+  // Whether other people see the time of day bars on their page.
+  await sql`alter table profile add column if not exists show_hours boolean not null default true`;
+
   // Admins can open anyone's page, to check on people misusing the site. Nothing on the website can change this,
   // only make-admin.sh on the server.
   await sql`alter table profile add column if not exists admin boolean not null default false`;

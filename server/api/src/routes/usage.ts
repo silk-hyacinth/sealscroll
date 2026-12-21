@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { sql } from "../db.ts";
 import { requireUser } from "../auth.ts";
-import { loadDays } from "../history.ts";
+import { loadUsage } from "../history.ts";
 
 export const usage = new Hono<{ Variables: { userId: string } }>();
 
@@ -62,7 +62,7 @@ usage.post("/", async (c) => {
 });
 
 // Read: everything, added up across your devices.
-usage.get("/", async (c) => c.json(await loadDays(c.get("userId"))));
+usage.get("/", async (c) => c.json(await loadUsage(c.get("userId"))));
 
 // Delete: all of your history, from every computer.
 usage.delete("/", async (c) => {

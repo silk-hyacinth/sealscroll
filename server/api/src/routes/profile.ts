@@ -20,7 +20,11 @@ const Username = z.object({
   username: z.string().toLowerCase().regex(/^[a-z0-9_]{3,20}$/),
 });
 const Public = z.object({ public: z.boolean() });
-const Sharing = z.object({ onlyTotal: z.boolean(), shown: z.array(z.enum(CATEGORIES)).max(CATEGORIES.length) });
+const Sharing = z.object({
+  onlyTotal: z.boolean(),
+  shown: z.array(z.enum(CATEGORIES)).max(CATEGORIES.length),
+  showHours: z.boolean().optional(), // left out by pages from before it existed, which keeps what was saved
+});
 const Look = z.object({
   theme: z.string().regex(/^[a-z ]{1,30}$/),
   color: z.string().regex(/^#[0-9a-f]{6}$/),
@@ -28,10 +32,10 @@ const Look = z.object({
   drawing: z.string().regex(/^[a-z0-7.]{1008}(#[0-9a-f]{6}){0,8}$/).nullish(), // two frames of 28 x 18 squares and up to 8 picked colors, see tables.ts
 });
 
-// Sends back { username, theme, color, animal, drawing, public, onlyTotal, shown }, or null if they haven't picked a username yet.
+// Sends back { username, theme, color, animal, drawing, public, onlyTotal, shown, showHours }, or null if they haven't picked a username yet.
 profile.get("/", async (c) => {
   const [row] = await sql`
-    select username, theme, color, animal, drawing, public, only_total as "onlyTotal", shown
+    select username, theme, color, animal, drawing, public, only_total as "onlyTotal", shown, show_hours as "showHours"
     from profile where user_id = ${c.get("userId")}
   `;
   return c.json(row ?? null);
@@ -74,9 +78,10 @@ profile.put("/sharing", async (c) => {
   const body = Sharing.safeParse(await c.req.json().catch(() => null));
   if (!body.success) return c.json({ error: "that isn't something you can share" }, 400);
 
-  const { onlyTotal, shown } = body.data;
+  const { onlyTotal, shown, showHours } = body.data;
   const saved = await sql`
-    update profile set only_total = ${onlyTotal}, shown = ${shown} where user_id = ${c.get("userId")}
+    update profile set only_total = ${onlyTotal}, shown = ${shown}, show_hours = coalesce(${showHours ?? null}, show_hours)
+    where user_id = ${c.get("userId")}
   `;
   if (!saved.count) return c.json({ error: "pick a username first" }, 409);
   return c.json(body.data);

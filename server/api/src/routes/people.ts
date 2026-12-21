@@ -2,7 +2,7 @@
 import { Hono } from "hono";
 import { findLogin } from "../auth.ts";
 import { sql } from "../db.ts";
-import { hideSites, loadDays } from "../history.ts";
+import { hideSites, loadUsage } from "../history.ts";
 import { friendStatus } from "./friends.ts";
 
 export const people = new Hono();
@@ -10,7 +10,7 @@ export const people = new Hono();
 // Works without a login too, because anyone can open a public page.
 people.get("/:username", async (c) => {
   const [person] = await sql`
-    select user_id, username, theme, color, animal, drawing, public, only_total, shown
+    select user_id, username, theme, color, animal, drawing, public, only_total, shown, show_hours
     from profile
     where username = ${c.req.param("username").toLowerCase()}
   `;
@@ -25,8 +25,10 @@ people.get("/:username", async (c) => {
 
   // Everyone who's allowed sees the same thing, including you on your own page.
   const onlyTotal = person.only_total;
-  const days = hideSites(await loadDays(person.user_id), { onlyTotal, shown: person.shown });
-  return c.json({ username, status, theme, color, animal, drawing, onlyTotal, days });
+  const { days, hours } = hideSites(await loadUsage(person.user_id), { onlyTotal, shown: person.shown });
+  // Leaving hours out takes the time of day bars off their page.
+  const shared = { username, status, theme, color, animal, drawing, onlyTotal, days };
+  return c.json(person.show_hours ? { ...shared, hours } : shared);
 });
 
 async function isAdmin(userId: string) {

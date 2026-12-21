@@ -7,7 +7,8 @@ import { askExtension } from "./extension.ts";
 type Props = { account: Account; onChange: (sharing: Shared) => void };
 
 export function Sharing({ account, onChange }: Props) {
-  const { onlyTotal, shown } = account.sharing;
+  const { sharing } = account;
+  const { onlyTotal, shown } = sharing;
   const [tracked, setTracked] = useState<string[]>(); // stays undefined if the extension isn't in this browser
 
   useEffect(() => {
@@ -15,7 +16,7 @@ export function Sharing({ account, onChange }: Props) {
   }, []);
 
   function tick(name: string, on: boolean) {
-    onChange({ onlyTotal, shown: on ? [...shown, name] : shown.filter((s) => s !== name) });
+    onChange({ ...sharing, shown: on ? [...shown, name] : shown.filter((s) => s !== name) });
   }
 
   return (
@@ -24,11 +25,11 @@ export function Sharing({ account, onChange }: Props) {
       <p>visit <a href={`/${account.username}`}>{location.host}/{account.username}</a> to preview your profile</p>
 
       <label>
-        <input type="radio" name="sharing" checked={onlyTotal} onChange={() => onChange({ onlyTotal: true, shown })} />
+        <input type="radio" name="sharing" checked={onlyTotal} onChange={() => onChange({ ...sharing, onlyTotal: true })} />
         only my grand total
       </label>
       <label>
-        <input type="radio" name="sharing" checked={!onlyTotal} onChange={() => onChange({ onlyTotal: false, shown })} />
+        <input type="radio" name="sharing" checked={!onlyTotal} onChange={() => onChange({ ...sharing, onlyTotal: false })} />
         a total for each category, and the names of sites in:
       </label>
 
@@ -46,6 +47,16 @@ export function Sharing({ account, onChange }: Props) {
           );
         })}
       </fieldset>
+
+      <label className="show-hours">
+        <input
+          type="checkbox"
+          checked={sharing.showHours}
+          onChange={(e) => onChange({ ...sharing, showHours: e.target.checked })}
+        />
+        share time-of-day data with friends
+      </label>
+      <small>the bar chart of which hours of the day you doomscroll at</small>
     </div>
   );
 }

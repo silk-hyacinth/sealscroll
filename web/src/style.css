@@ -165,6 +165,7 @@ footer { position: absolute; right: 24px; bottom: 8px; color: var(--on-water); }
 .sharing p { margin-bottom: 8px; }
 .sharing fieldset { margin: 0 0 0 20px; padding: 0; border: 0; }
 .sharing fieldset:disabled { opacity: 0.5; }
+.sharing .show-hours { margin-top: 14px; }
 fieldset:enabled .untracked { opacity: 0.6; }
 
 .friends h2 { margin-bottom: 16px; font-size: 24px; }
@@ -223,7 +224,8 @@ fieldset:enabled .untracked { opacity: 0.6; }
 .level4 { background: var(--level4); }
 .cell:disabled { opacity: 0.4; }
 .cell[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 1px; }
-.cell:enabled:hover::after {
+.cell:enabled:hover::after,
+.hour:hover::after {
   content: attr(data-tip);
   position: absolute;
   bottom: calc(100% + 6px);
@@ -236,6 +238,30 @@ fieldset:enabled .untracked { opacity: 0.6; }
   white-space: nowrap;
   pointer-events: none;
   z-index: 1;
+}
+
+/* The time of day bars take the heatmap's exact spot: as wide as its 53 weeks and as tall as its 7 days and months. */
+.hours {
+  display: grid;
+  grid-template: 1fr 12px / repeat(24, minmax(0, 1fr)); /* the same width each, even with a label under it */
+  gap: 6px 3px;
+  width: calc(53 * (var(--cell) + 3px) - 3px);
+  max-width: calc(100% - 31px);
+  height: calc(37px + 7 * var(--cell));
+  margin-left: 31px;
+  position: relative;
+}
+.hour { position: relative; display: flex; align-items: flex-end; background: var(--level0); }
+.hour i { width: 100%; }
+.hour:hover { outline: 2px solid var(--ink); outline-offset: 1px; }
+.hours span {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-size: 10px;
+  line-height: 12px;
+  color: var(--faded);
+  white-space: nowrap;
 }
 
 .extension-note { grid-column: 1 / -1; margin: 0; text-align: center; }
@@ -270,6 +296,12 @@ fieldset:enabled .untracked { opacity: 0.6; }
   .tracker { --cell: 14px; }
 }
 /* smaller windows: the day goes under the heatmap, which scrolls sideways if it has to */
+/* Under 1280px a tip centered over the first or last hour can run off the screen. Instead each tip slides along the
+   whole chart, lined up with its left edge at 12am, centered at noon and lined up with its right edge at 11pm. */
+@media (max-width: 1279px) {
+  .hour { position: static; }
+  .hour:hover::after { left: var(--at); transform: translateX(calc(-1 * var(--at))); width: max-content; max-width: 100%; white-space: normal; }
+}
 @media (max-width: 1235px) {
   .tracker { grid-template-columns: auto minmax(0, max-content); }
   .chart { min-width: 0; }
@@ -283,4 +315,5 @@ fieldset:enabled .untracked { opacity: 0.6; }
   .tracker { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .years { flex-direction: row; gap: 16px; padding: 0; }
   .controls { margin-left: 0; }
+  .hours { margin-left: 0; max-width: 100%; }
 }

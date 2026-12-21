@@ -1,17 +1,19 @@
-// Someone's stats, heatmap and day list, for the main page and for other people's pages.
+// Someone's stats, heatmap or hour bars, and day list, for the main page and for other people's pages.
 // It remembers which day, year, stat, category and site are picked, and passes them to the pieces.
 import { useState, type ReactNode } from "react";
 import { Animal, type AnimalLook } from "./Animal.tsx";
 import { CATEGORIES, categoryOf } from "./categories.ts";
-import { dayKey, type Days, type Stat } from "./data.ts";
+import { dayKey, type Days, type Hours, type Stat } from "./data.ts";
 import { DayPanel } from "./DayPanel.tsx";
 import { Heatmap } from "./Heatmap.tsx";
+import { HourBars } from "./HourBars.tsx";
 import { Stats } from "./Stats.tsx";
 
 const yearOf = (day: string) => Number(day.slice(0, 4));
 
 type Props = {
   days: Days;
+  hours?: Hours; // without it there's no time of day option
   username?: string | null;
   look: AnimalLook;
   note?: ReactNode; // goes under the username
@@ -19,11 +21,12 @@ type Props = {
   onlyTotal?: boolean; // leaves out the category and site menus, because there's nothing to pick from
 };
 
-export function Tracker({ days, username, look, note, children, onlyTotal }: Props) {
+export function Tracker({ days, hours, username, look, note, children, onlyTotal }: Props) {
   const today = dayKey(new Date());
   const [selected, setSelected] = useState(today);
   const [year, setYear] = useState(yearOf(today));
-  const [stat, setStat] = useState<Stat>("time");
+  const [shows, setShows] = useState<Stat | "hours">("time"); // "hours" is the time of day bars
+  const stat = shows === "hours" ? "time" : shows;
   const [category, setCategory] = useState(""); // "" = every category
   const [site, setSite] = useState(""); // "" = every site in that category
 
@@ -72,10 +75,15 @@ export function Tracker({ days, username, look, note, children, onlyTotal }: Pro
       </nav>
 
       <section className="chart">
-        <Heatmap days={days} year={year} stat={stat} picked={picked} selected={selected} onSelect={select} />
+        {shows === "hours" ? (
+          <HourBars hours={hours?.[year] ?? {}} picked={picked} />
+        ) : (
+          <Heatmap days={days} year={year} stat={stat} picked={picked} selected={selected} onSelect={select} />
+        )}
         <div className="controls">
-          <select aria-label="what to show" value={stat} onChange={(e) => setStat(e.target.value as Stat)}>
-            <option value="time">time</option>
+          <select aria-label="what to show" value={shows} onChange={(e) => setShows(e.target.value as Stat | "hours")}>
+            <option value="time">total time</option>
+            {hours && <option value="hours">time of day</option>}
             <option value="scroll">distance scrolled</option>
             <option value="background">background listening</option>
           </select>
@@ -91,9 +99,11 @@ export function Tracker({ days, username, look, note, children, onlyTotal }: Pro
               </select>
             </>
           )}
-          <span className="legend">
-            less {[0, 1, 2, 3, 4].map((n) => <i key={n} className={`cell level${n}`} />)} more
-          </span>
+          {shows !== "hours" && (
+            <span className="legend">
+              less {[0, 1, 2, 3, 4].map((n) => <i key={n} className={`cell level${n}`} />)} more
+            </span>
+          )}
         </div>
       </section>
 

@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { loadAccount, logOut, saveAccountLook, type Account } from "./account.ts";
 import { AccountMenu } from "./AccountMenu.tsx";
-import { loadAccountDays, loadLocalDays, type Days } from "./data.ts";
+import { loadAccountUsage, loadLocalUsage, type Usage } from "./data.ts";
 import { ExtensionNote } from "./ExtensionNote.tsx";
 import { Friends } from "./Friends.tsx";
 import { Gear } from "./icons.tsx";
@@ -23,7 +23,7 @@ const path = location.pathname.replace(/\/$/, "") || "/"; // "/phyr/" is the sam
 export function App() {
   const [look, setLook] = useState(savedLook);
   const [account, setAccount] = useState<Account | null>(); // undefined while loading, null if logged out
-  const [days, setDays] = useState<Days | null>(); // undefined while loading, null if they couldn't be found
+  const [usage, setUsage] = useState<Usage | null>(); // undefined while loading, null if it couldn't be found
   const [friends, setFriends] = useState<Friend[] | null>(); // undefined while loading, null if they couldn't be found
 
   useLayoutEffect(() => applyLook(look), [look]);
@@ -32,7 +32,7 @@ export function App() {
     loadAccount().then((loaded) => {
       setAccount(loaded);
       if (loaded) reloadFriends();
-      (loaded ? loadAccountDays() : loadLocalDays()).then(setDays);
+      (loaded ? loadAccountUsage() : loadLocalUsage()).then(setUsage);
       // What the account has wins over this browser. If it has nothing yet, it gets what this browser has.
       if (loaded?.look) {
         setLook(loaded.look);
@@ -83,17 +83,18 @@ export function App() {
       );
     }
 
-    if (days === undefined) return null;
-    if (!days && !account) return <Welcome />;
-    if (!days) return <p className="missing">Couldn't load your data. Try refreshing in a bit.</p>;
+    if (usage === undefined) return null;
+    if (!usage && !account) return <Welcome />;
+    if (!usage) return <p className="missing">Couldn't load your data. Try refreshing in a bit.</p>;
     return (
       <Tracker
-        days={days}
+        days={usage.days}
+        hours={usage.hours}
         username={account?.username}
         look={look}
         note={account ? <FullStatsNote username={account.username!} /> : <p>log in to save data and add friends!</p>}
       >
-        {account && <ExtensionNote hasData={Object.keys(days).length > 0} />}
+        {account && <ExtensionNote hasData={Object.keys(usage.days).length > 0} />}
       </Tracker>
     );
   }

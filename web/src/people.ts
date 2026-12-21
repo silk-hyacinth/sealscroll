@@ -1,6 +1,6 @@
 // Asks the API about other people: their pages, your friends and friend requests.
 import type { AnimalLook } from "./Animal.tsx";
-import type { Days } from "./data.ts";
+import type { Days, Hours } from "./data.ts";
 import type { Look } from "./look.ts";
 
 // "sent" means you asked them, and "received" means they asked you.
@@ -13,6 +13,7 @@ export type Person = {
   status: Status;
   look: Look | null;
   days: Days | null; // null if you aren't allowed to see it
+  hours?: Hours; // left out if they don't share their time of day
   onlyTotal?: boolean; // whether every day is just one number
 };
 
