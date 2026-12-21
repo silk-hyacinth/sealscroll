@@ -30,12 +30,16 @@ export function Privacy() {
         at <a href="/settings#account">sealscroll.com/settings</a>. "Delete account" deletes all data associated with a
         user's account including Google information and scrolling data. "Delete local history" deletes local data from
         the extension. "Delete account history" will delete all stored scrolling history on our servers. Server backups
-        are deleted within about a month. In cases of abuse we reserve the right to ban accounts (in which case that
-        account's data will be deleted).
+        are deleted within about a month. In cases of abuse, sealscroll reserves the right to remove problematic content
+        and/or ban accounts. Data of banned accounts will be deleted off of our servers, but you will still be able to
+        use the extension locally.
       </p>
       <p>
         sealscroll's use of data follows the Chrome Web Store User Data Policy, including the Limited Use requirements.
         Nothing is monetized.
+      </p>
+      <p>
+        if you have feedback or questions, please email <a href="mailto:seal@sealscroll.com">seal@sealscroll.com</a>!
       </p>
     </main>
   );
