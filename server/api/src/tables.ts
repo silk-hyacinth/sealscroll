@@ -22,7 +22,8 @@ export async function setUpTables() {
       add column if not exists animal text
   `;
 
-  // Their own animal, if they drew one. It's two frames of 28 x 18 squares, with one letter per square.
+  // Their own animal, if they drew one. It's two frames of 28 x 18 squares, with one letter per square,
+  // and then up to 8 colors they picked themselves, which the digits 0 to 7 in the squares stand for.
   await sql`alter table profile add column if not exists drawing text`;
 
   // Whether anyone can see their page, or only their friends.

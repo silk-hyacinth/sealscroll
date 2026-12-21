@@ -25,7 +25,7 @@ const Look = z.object({
   theme: z.string().regex(/^[a-z ]{1,30}$/),
   color: z.string().regex(/^#[0-9a-f]{6}$/),
   animal: z.string().regex(/^[a-z ]{1,30}$/), // "custom" means their drawing
-  drawing: z.string().regex(/^[a-z.]{1008}$/).nullish(), // two frames of 28 x 18 squares, see tables.ts
+  drawing: z.string().regex(/^[a-z0-7.]{1008}(#[0-9a-f]{6}){0,8}$/).nullish(), // two frames of 28 x 18 squares and up to 8 picked colors, see tables.ts
 });
 
 // Sends back { username, theme, color, animal, drawing, public, onlyTotal, shown }, or null if they haven't picked a username yet.

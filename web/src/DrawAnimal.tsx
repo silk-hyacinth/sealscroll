@@ -1,8 +1,8 @@
 // The editor for drawing your own animal, in settings under "customization".
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { Animal, animalColors } from "./Animal.tsx";
+import { Animal, withPicked } from "./Animal.tsx";
 import { PixelArt } from "./PixelArt.tsx";
-import { COLORS, DRAWING_HEIGHT, DRAWING_WIDTH, drawingFrames } from "./sprites.ts";
+import { COLORS, DRAWING_HEIGHT, DRAWING_WIDTH, drawingFrames, MAX_PICKED, pickedColors } from "./sprites.ts";
 
 const BLANK = ".".repeat(DRAWING_WIDTH * DRAWING_HEIGHT);
 
@@ -12,12 +12,18 @@ export function DrawAnimal({ drawing, onSave }: Props) {
   // Both frames, each as one long string with a letter per square. Undo goes back through the older versions.
   const [frames, setFrames] = useState(() => (drawing ? drawingFrames(drawing).map((rows) => rows.join("")) : [BLANK, BLANK]));
   const [older, setOlder] = useState<string[][]>([]);
+  const [picked, setPicked] = useState(() => (drawing ? pickedColors(drawing) : [])); // colors from the color picker
   const [color, setColor] = useState("k");
+  const [full, setFull] = useState(false); // whether they tried to pick too many colors
   const [saved, setSaved] = useState(false);
   const editor = useRef<HTMLDivElement>(null);
+  const colors = withPicked(picked);
 
-  // It opens at the bottom of the settings, so this scrolls down to it.
-  useEffect(() => editor.current?.scrollIntoView({ block: "nearest" }), []);
+  // It opens at the bottom of the settings, so this scrolls down to it. The braces matter: Chrome's
+  // scrollIntoView returns a promise, and React would try to run whatever this returns when the editor closes.
+  useEffect(() => {
+    editor.current?.scrollIntoView({ block: "nearest" });
+  }, []);
 
   function remember() {
     setOlder([...older.slice(-49), frames]);
@@ -45,12 +51,29 @@ export function DrawAnimal({ drawing, onSave }: Props) {
     }));
   }
 
+  // A color from the color picker becomes a digit, 0 to 7, for the squares.
+  function pickColor(hex: string) {
+    setFull(false);
+    const at = picked.indexOf(hex);
+    if (at >= 0) return setColor(String(at));
+    // Once there are 8, a new one takes the place of one that isn't in the drawing, even after undoing.
+    const free = picked.length < MAX_PICKED
+      ? picked.length
+      : picked.findIndex((_, i) => ![frames, ...older].flat().some((frame) => frame.includes(String(i))));
+    if (free < 0) return setFull(true);
+    const next = [...picked];
+    next[free] = hex;
+    setPicked(next);
+    setColor(String(free));
+    setSaved(false);
+  }
+
   function save() {
     // With only one frame drawn, the animal stays still instead of blinking in and out.
     const [a, b] = frames;
     const both = a === BLANK ? [b, b] : b === BLANK ? [a, a] : frames;
     setFrames(both);
-    onSave(both.join(""));
+    onSave(both.join("") + picked.join(""));
     setSaved(true);
   }
 
@@ -61,18 +84,41 @@ export function DrawAnimal({ drawing, onSave }: Props) {
           <button
             key={letter}
             className="swatch"
-            style={{ background: animalColors[letter] }}
+            style={{ background: colors[letter] }}
             aria-label={`color ${COLORS[letter]}`}
             aria-pressed={letter === color}
             onClick={() => setColor(letter)}
           />
         ))}
+        {picked.map((hex, i) => (
+          <button
+            key={i}
+            className="swatch"
+            style={{ background: hex }}
+            aria-label={`color ${hex}`}
+            aria-pressed={String(i) === color}
+            onClick={() => setColor(String(i))}
+          />
+        ))}
+        <label>
+          <input
+            type="color"
+            defaultValue="#e07a5f"
+            // The browser's own change event comes once, when the picker closes, so dragging around in it
+            // doesn't fill up the colors.
+            ref={(input) => {
+              if (input) input.onchange = () => pickColor(input.value);
+            }}
+          />
+          color picker
+        </label>
         <button className="link" aria-pressed={color === "."} onClick={() => setColor(".")}>eraser</button>
+        {full && <small role="status">you can pick up to {MAX_PICKED} of your own colors. erase one to pick another</small>}
       </div>
 
       <div className="frames">
         {frames.map((frame, i) => (
-          <Frame key={i} name={`frame ${i + 1}`} frame={frame} onStart={remember} onPaint={(squares) => paint(i, squares)} />
+          <Frame key={i} name={`frame ${i + 1}`} frame={frame} colors={colors} onStart={remember} onPaint={(squares) => paint(i, squares)} />
         ))}
       </div>
 
@@ -80,7 +126,7 @@ export function DrawAnimal({ drawing, onSave }: Props) {
         <button className="link" disabled={!older.length} onClick={undo}>undo</button>
         <button className="link" onClick={() => replace([frames[0], frames[0]])}>copy frame 1 to frame 2</button>
         <button className="link" onClick={() => replace([BLANK, BLANK])}>clear</button>
-        <Animal look={{ animal: "custom", drawing: frames.join("") }} />
+        <Animal look={{ animal: "custom", drawing: frames.join("") + picked.join("") }} />
         <button className="button" disabled={frames.every((frame) => frame === BLANK)} onClick={save}>save</button>
         <small role="status">{saved && "saved!"}</small>
       </div>
@@ -88,10 +134,16 @@ export function DrawAnimal({ drawing, onSave }: Props) {
   );
 }
 
-type FrameProps = { name: string; frame: string; onStart: () => void; onPaint: (squares: number[]) => void };
+type FrameProps = {
+  name: string;
+  frame: string;
+  colors: Record<string, string>;
+  onStart: () => void;
+  onPaint: (squares: number[]) => void;
+};
 
 // One of the two grids you draw on.
-function Frame({ name, frame, onStart, onPaint }: FrameProps) {
+function Frame({ name, frame, colors, onStart, onPaint }: FrameProps) {
   const last = useRef<[number, number] | null>(null); // the square the mouse was just on, while it's held down
 
   function draw(e: PointerEvent<HTMLDivElement>) {
@@ -126,7 +178,7 @@ function Frame({ name, frame, onStart, onPaint }: FrameProps) {
         onPointerUp={() => (last.current = null)}
         onPointerCancel={() => (last.current = null)}
       >
-        <PixelArt rows={drawingFrames(frame)[0]} colors={animalColors} scale={1} />
+        <PixelArt rows={drawingFrames(frame)[0]} colors={colors} scale={1} />
       </div>
     </figure>
   );

@@ -155,14 +155,22 @@ export const PENGUIN_B = [
 ];
 
 // A custom animal is saved as one long string: frame 1 and then frame 2, one letter per square, row by row.
-// The API only takes this size, so changing it means changing routes/profile.ts too.
+// After the squares come up to 8 colors people picked themselves, like "#ff8800#3a7bd5", and the digits 0 to 7
+// in the squares are those colors in order. The API only takes this shape, so changing it means changing routes/profile.ts too.
 export const DRAWING_WIDTH = 28;
 export const DRAWING_HEIGHT = 18;
+export const MAX_PICKED = 8;
+const SQUARES = DRAWING_WIDTH * DRAWING_HEIGHT * 2;
 
 // Cuts that string into rows for PixelArt, with a list of rows for each frame.
 export function drawingFrames(drawing: string): string[][] {
-  const rows = drawing.match(new RegExp(`.{${DRAWING_WIDTH}}`, "g")) ?? [];
+  const rows = drawing.slice(0, SQUARES).match(new RegExp(`.{${DRAWING_WIDTH}}`, "g")) ?? [];
   return [rows.slice(0, DRAWING_HEIGHT), rows.slice(DRAWING_HEIGHT)];
+}
+
+// The colors someone picked themselves for their drawing, in order.
+export function pickedColors(drawing: string): string[] {
+  return drawing.slice(SQUARES).match(/#[0-9a-f]{6}/g) ?? [];
 }
 
 // The animals people can put beside their username, each with its two frames. To add one, draw it above.
