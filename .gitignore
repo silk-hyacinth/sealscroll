@@ -4,7 +4,6 @@
 # server
 .env
 .env.*
-!.env.example
 
 # installed packages and build output (later)
 node_modules/

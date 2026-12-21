@@ -32,6 +32,9 @@ export function ExtensionSettings() {
 
   return (
     <div className="sees">
+      <p>
+        view <a href={STORE_URL} target="_blank">sealscroll</a> on the chrome web store
+      </p>
       <h3>what sealscroll sees</h3>
       {CATEGORIES.map(([name, examples]) => (
         <label key={name}>
