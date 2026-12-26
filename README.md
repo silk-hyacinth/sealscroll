@@ -1,1 +1,1 @@
-track your doomscrolling with sealscroll.com!
+track your doomscrolling at sealscroll.com!
