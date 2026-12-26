@@ -118,7 +118,10 @@ export function App() {
         {corner()}
       </header>
       {page()}
-      <footer><a href="/privacy">privacy</a></footer>
+      <footer>
+        <a href="https://github.com/silk-hyacinth/sealscroll" target="_blank">github</a>
+        <a href="/privacy">privacy</a>
+      </footer>
     </>
   );
 }
